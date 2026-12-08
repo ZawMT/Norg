@@ -63,11 +63,17 @@ Norg deliberately uses low lock-in choices:
 - **Data**: plain tables that can be exported at any time.
 - **Capacitor**: the closest thing to lock-in, and mild, because the app inside is still a normal web app.
 
-## Planned scaffolding steps (not started)
+## Scaffolding steps
 
-1. Create the Vite + React + TypeScript project.
-2. Add Tailwind CSS, linting and formatting.
-3. Add Drizzle and define the schema from [../design/03_db_design.md](../design/03_db_design.md).
-4. Set up the storage interface: SQLite in WebAssembly for the browser, the native SQLite plugin for Android.
-5. Add Capacitor and the Android platform.
-6. Build the first screens: subjects → topics → notes, with tags.
+1. ✅ Create the Vite + React + TypeScript project in `app/`.
+2. ✅ Add Tailwind CSS. Linting with oxlint comes with the template.
+3. ✅ Add Drizzle, define the schema from [../design/03_db_design.md](../design/03_db_design.md), and generate the first migration.
+4. ✅ Set up storage through `@capacitor-community/sqlite`: `jeep-sqlite` (WebAssembly) in the browser and native SQLite on Android. Migrations run at startup.
+5. ✅ Add Capacitor and the Android platform.
+6. ✅ First screen: list and create subjects. This proves saving, loading and persistence across reloads.
+7. ✅ Local sign-in by email (no password): a new email creates a user, an existing one signs in.
+8. ✅ Topics, notes and tags: subject page (topics and tag counts), topic page, note page, note editor (title, body, tags with suggestions), and study by tag (including `#general`).
+9. ✅ Rich-text note editor (TipTap): bold, italic, underline, headings, lists, and a fixed palette of text and highlight colours. Existing Markdown notes are converted once at startup.
+10. ✅ Lists: sort by title or last updated, and a **+ New** button, for subjects, topics and notes.
+11. ✅ Images in notes: block-only, up to 5 MB, tap to enlarge, files stored in IndexedDB.
+12. ⏭ Next: delete with confirmation, Trash and restore, moving notes, renaming and deleting tags, editing subject and topic titles.

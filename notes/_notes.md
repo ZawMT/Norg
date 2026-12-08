@@ -2,7 +2,7 @@
 
 Reference notes for Norg: design decisions, the technical approach, and the reasons behind them. They are written for both human contributors and AI coding agents, so that anyone (or any tool) picking up the project can see what was decided and why.
 
-> Status: **design stage**. No application code has been written yet.
+> Status: **early development**. The project is scaffolded (see [tech/03_scaffolding.md](tech/03_scaffolding.md)), and the core screens (subjects, topics, notes, tags, study by tag) work in the browser.
 
 ## Sections
 

@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Images in notes: always on their own line, natural size, never wider than the page. */
+img.note-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border-radius: 0.25rem;
+}
+.note-view img.note-image {
+  cursor: zoom-in;
+}
+.note-view img.note-image.missing,
+.ProseMirror img.note-image.missing {
+  min-height: 3rem;
+  min-width: 8rem;
+  background: #f1f5f9;
+  outline: 1px dashed #94a3b8;
+}
+.ProseMirror .ProseMirror-selectednode img.note-image,
+.ProseMirror img.note-image.ProseMirror-selectednode {
+  outline: 3px solid #0f172a;
+}

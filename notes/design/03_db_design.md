@@ -40,41 +40,48 @@ Records are permanently removed after 30 days in Trash, or when the user chooses
 
 When a topic is deleted, the topic **and every note in it** get the same `deleted_at` value and the same `delete_batch_id`. So:
 
-- Every query just checks `note.deleted_at IS NULL`, with no need to also check whether the note's topic was deleted. That makes it hard for a deleted note to slip into a tag view, search or feed by mistake.
+- Every query just checks `notes.deleted_at IS NULL`, with no need to also check whether the note's topic was deleted. That makes it hard for a deleted note to slip into a tag view, search or feed by mistake.
 - Restoring the topic restores only the rows with **its** `delete_batch_id`. Notes deleted separately earlier have a different batch ID and stay in Trash.
+
+### Timestamps set by the app
+
+`created_at` and `updated_at` are set by app code, not by SQL defaults. This keeps `updated_at` under explicit control: edits change it, moves don't. Locally they are stored as Unix time in milliseconds.
 
 ### Ownership from day one
 
-Every subject has an `owner_id`, even while the app runs locally for a single user. The local app creates one user on first run. Topics, notes and tags are owned through their subject, so adding real accounts later doesn't require changing the structure.
+Every subject has an `owner_id`, even while the app runs locally for a single user. Locally, a user is created the first time a new email signs in. Topics, notes and tags are owned through their subject, so adding real accounts later doesn't require changing the structure.
 
 ## Tables
 
+Table names are plural (`users`, `subjects`, …). Among other things, this avoids `user`, which is a reserved word in Postgres. The local database holds `users`, `subjects`, `topics`, `notes`, `tags` and `note_tags`. Tables marked *(server only)* exist only in the hosted database.
+
 ```mermaid
 erDiagram
-    USER ||--o{ SUBJECT : owns
-    SUBJECT ||--o{ TOPIC : contains
-    TOPIC ||--o{ NOTE : contains
-    SUBJECT ||--o{ TAG : defines
-    NOTE ||--o{ NOTE_TAG : has
-    TAG ||--o{ NOTE_TAG : labels
-    USER ||--o{ SUBJECT_FOLLOW : sets
-    SUBJECT ||--o{ SUBJECT_FOLLOW : receives
+    USERS ||--o{ SUBJECTS : owns
+    SUBJECTS ||--o{ TOPICS : contains
+    TOPICS ||--o{ NOTES : contains
+    SUBJECTS ||--o{ TAGS : defines
+    NOTES ||--o{ NOTE_TAGS : has
+    TAGS ||--o{ NOTE_TAGS : labels
+    USERS ||--o{ SUBJECT_FOLLOWS : sets
+    SUBJECTS ||--o{ SUBJECT_FOLLOWS : receives
 ```
 
-### user
+### users
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
 | display_name | text | Shown to viewers of public subjects |
+| email | text, unique | Lowercase. Used to sign in. Unverified locally, verified by one-time code on the server. |
 | created_at | timestamp | |
 
-### subject
+### subjects
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
-| owner_id | uuid | → user.id |
+| owner_id | uuid | → users.id |
 | title | text | Required |
 | description | text | Optional. Searched by Quick search. |
 | visibility | text | `private` (default) or `public` |
@@ -82,58 +89,89 @@ erDiagram
 | deleted_at | timestamp, null | Soft delete |
 | delete_batch_id | uuid, null | Groups rows deleted together |
 
-### topic
+### topics
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
-| subject_id | uuid | → subject.id |
+| subject_id | uuid | → subjects.id |
 | title | text | Required |
 | created_at, updated_at | timestamp | |
 | deleted_at, delete_batch_id | | As above |
 
-### note
+### notes
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
-| topic_id | uuid | → topic.id. Changed by a move, within the same subject only. |
+| topic_id | uuid | → topics.id. Changed by a move, within the same subject only. |
 | title | text | Required |
-| body | text, null | Optional, Markdown |
+| body | text, null | Optional. Rich text stored as HTML from the editor. Always re-parsed through the editor's rules before display, so only supported formatting and palette colours are shown. |
 | created_at | timestamp | |
 | updated_at | timestamp | Changed by **edits only**, not by moves. Used by the feeds. |
 | deleted_at, delete_batch_id | | As above |
 
-### tag
+### tags
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key |
-| subject_id | uuid | → subject.id. Tags belong to a subject. |
+| subject_id | uuid | → subjects.id. Tags belong to a subject. |
 | name | text | Lowercase, `[a-z0-9.]`, no leading/trailing dot, no `..`, at most 30 characters |
 | created_at | timestamp | |
 
 Unique: `(subject_id, name)`.
 
-### note_tag
+### note_tags
 
 | Column | Type | Notes |
 |---|---|---|
-| note_id | uuid | → note.id |
-| tag_id | uuid | → tag.id |
+| note_id | uuid | → notes.id |
+| tag_id | uuid | → tags.id |
 
 Primary key: `(note_id, tag_id)`.
 
-### subject_follow
+### subject_follows *(server only)*
 
 | Column | Type | Notes |
 |---|---|---|
-| user_id | uuid | → user.id (the viewer) |
-| subject_id | uuid | → subject.id (someone else's public subject) |
+| user_id | uuid | → users.id (the viewer) |
+| subject_id | uuid | → subjects.id (someone else's public subject) |
 | state | text | `follow` or `ignore` |
 | created_at | timestamp | |
 
 Primary key: `(user_id, subject_id)`. Because there is one row per user and subject, a subject can't be both followed and ignored. The row is kept while the subject is private, so the follow comes back if it becomes public again.
+
+### email_codes *(server only)*
+
+One-time sign-in codes (see [02_app_design.md](02_app_design.md), section 7).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| email | text | Address the code was sent to |
+| code_hash | text | Hash of the code. The code itself is never stored. |
+| expires_at | timestamp | 10 minutes after sending |
+| attempts | integer | Wrong guesses so far (maximum 5) |
+| used_at | timestamp, null | Set when the code is used. Codes are single-use. |
+| created_at | timestamp | Also used to limit resends |
+
+### images
+
+Details of images in note bodies. The image **files** are kept outside the database (see [../tech/01_stack.md](../tech/01_stack.md)), because the browser re-saves the whole database after every write.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key. Referenced from the note body as `<img data-image-id="…">`. |
+| subject_id | uuid | → subjects.id. Owner of the image. |
+| note_id | uuid, null | → notes.id. Empty between adding the image in the editor and saving the note. |
+| mime_type | text | `image/png`, `image/jpeg`, `image/gif` or `image/webp` |
+| size_bytes | integer | At most 5 MB |
+| width, height | integer | Pixels |
+| created_at | timestamp | |
+| deleted_at, delete_batch_id | | Soft delete, together with the note |
+
+When a note is saved, the images its body uses are linked to it, and images it no longer uses are deleted (record and file). An image that already belongs to another note is never taken over (for example after copying it between notes).
 
 ## Rules enforced by the app
 
@@ -149,15 +187,15 @@ Primary key: `(user_id, subject_id)`. Because there is one row per user and subj
 
 ```sql
 SELECT t.title AS topic, n.*
-FROM note n
-JOIN topic t     ON t.id = n.topic_id
-JOIN note_tag nt ON nt.note_id = n.id
+FROM notes n
+JOIN topics t     ON t.id = n.topic_id
+JOIN note_tags nt ON nt.note_id = n.id
 WHERE nt.tag_id = :tag_id
   AND n.deleted_at IS NULL
 ORDER BY t.title, n.title;
 ```
 
-**`general` (untagged notes in a subject)**: notes in the subject with no `note_tag` rows.
+**`general` (untagged notes in a subject)**: notes in the subject with no `note_tags` rows.
 
 **Recent updates (home page)**
 
@@ -165,7 +203,7 @@ ORDER BY t.title, n.title;
 2. Sort with **followed subjects first**, then by `updated_at` newest first.
 3. Take the first 3.
 
-**Search**: Quick search matches `subject.title` and `subject.description`. Deep search also matches topic titles, note titles, note bodies and tag names. Full-text search is likely to use SQLite FTS5 locally and Postgres full-text search when hosted (to be confirmed).
+**Search**: Quick search matches `subjects.title` and `subjects.description`. Deep search also matches topic titles, note titles, note bodies and tag names. Full-text search is likely to use SQLite FTS5 locally and Postgres full-text search when hosted (to be confirmed).
 
 ## Possible extensions
 
