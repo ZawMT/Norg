@@ -1,6 +1,6 @@
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
-import { notes, topics, type Subject, type Topic } from '../db/schema'
+import { images, notes, topics, type Subject, type Topic } from '../db/schema'
 import { getSubject } from './subjects'
 
 export interface TopicSummary {
@@ -57,4 +57,43 @@ export async function createTopic(db: Db, subjectId: string, title: string): Pro
   }
   await db.insert(topics).values(topic)
   return topic
+}
+
+/** What deleting a topic takes with it, for the confirmation. */
+export async function countTopicContents(db: Db, topicId: string): Promise<{ notes: number; images: number }> {
+  const liveNotes = db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(eq(notes.topicId, topicId), isNull(notes.deletedAt)))
+  const noteRow = await db
+    .select({ noteCount: sql<number>`count(*)`.mapWith(Number).as('note_count') })
+    .from(notes)
+    .where(and(eq(notes.topicId, topicId), isNull(notes.deletedAt)))
+    .get()
+  const imageRow = await db
+    .select({ imageCount: sql<number>`count(*)`.mapWith(Number).as('image_count') })
+    .from(images)
+    .where(and(inArray(images.noteId, liveNotes), isNull(images.deletedAt)))
+    .get()
+  return { notes: noteRow?.noteCount ?? 0, images: imageRow?.imageCount ?? 0 }
+}
+
+/**
+ * Deletes a topic with every note in it and their images (soft delete, so Trash can restore them).
+ * All share one batch id. Notes deleted earlier keep their own batch, so restoring the topic
+ * won't bring them back (design 02, section 10).
+ */
+export async function deleteTopic(db: Db, ownerId: string, topicId: string): Promise<void> {
+  if (!(await getTopic(db, ownerId, topicId))) throw new Error('This topic doesn’t exist, or isn’t yours.')
+  const deleted = { deletedAt: new Date(), deleteBatchId: crypto.randomUUID() }
+  await db.transaction(async (tx) => {
+    // Images first: they are found through the notes that are still live.
+    const liveNotes = tx
+      .select({ id: notes.id })
+      .from(notes)
+      .where(and(eq(notes.topicId, topicId), isNull(notes.deletedAt)))
+    await tx.update(images).set(deleted).where(and(inArray(images.noteId, liveNotes), isNull(images.deletedAt)))
+    await tx.update(notes).set(deleted).where(and(eq(notes.topicId, topicId), isNull(notes.deletedAt)))
+    await tx.update(topics).set(deleted).where(eq(topics.id, topicId))
+  })
 }

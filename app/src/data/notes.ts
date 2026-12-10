@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
-import { notes, noteTags, tags, topics, type Note, type Subject, type Topic } from '../db/schema'
+import { images, notes, noteTags, tags, topics, type Note, type Subject, type Topic } from '../db/schema'
 import { GENERAL_FILTER } from '../lib/tags'
 import { deleteImageBlobs, syncNoteImages } from './images'
 import { isUntagged, setNoteTags, tagNamesForNotes } from './tags'
@@ -136,4 +136,27 @@ export async function updateNote(db: Db, note: Note, subjectId: string, input: N
     removedImages = await syncNoteImages(tx, note.id, subjectId, body ?? '')
   })
   await deleteImageBlobs(removedImages)
+}
+
+/** What deleting a note takes with it, for the confirmation. */
+export async function countNoteContents(db: Db, noteId: string): Promise<{ images: number }> {
+  const row = await db
+    .select({ imageCount: sql<number>`count(*)`.mapWith(Number).as('image_count') })
+    .from(images)
+    .where(and(eq(images.noteId, noteId), isNull(images.deletedAt)))
+    .get()
+  return { images: row?.imageCount ?? 0 }
+}
+
+/**
+ * Deletes a note and its images (soft delete, so Trash can restore them).
+ * They share one batch id. Image files are kept until the item is removed for good.
+ */
+export async function deleteNote(db: Db, ownerId: string, noteId: string): Promise<void> {
+  if (!(await getNote(db, ownerId, noteId))) throw new Error('This note doesn’t exist, or isn’t yours.')
+  const deleted = { deletedAt: new Date(), deleteBatchId: crypto.randomUUID() }
+  await db.transaction(async (tx) => {
+    await tx.update(notes).set(deleted).where(eq(notes.id, noteId))
+    await tx.update(images).set(deleted).where(and(eq(images.noteId, noteId), isNull(images.deletedAt)))
+  })
 }

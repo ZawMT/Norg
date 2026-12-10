@@ -17,7 +17,7 @@ Build **one web app**. Run it in the browser on desktop, and package it as an An
 | UI | **React** | Screens and components |
 | Build tool | **Vite** | Dev server and production build of the web app |
 | Styling | **Tailwind CSS** | Layout and styling |
-| Note editor | **TipTap** (rich text, built on ProseMirror) | Writing and showing note bodies: bold, italic, underline, lists, palette colours. Stored as HTML. |
+| Note editor | **TipTap** (rich text, built on ProseMirror) | Writing and showing note bodies: bold, italic, underline, lists, tables (`@tiptap/extension-table`), palette colours. Stored as HTML. |
 | Database access | **Drizzle ORM** | Type-safe queries and schema migrations. Works with SQLite and Postgres. |
 | Storage on Android | **SQLite**, native, through `@capacitor-community/sqlite` | A real database file in the app's private storage |
 | Storage in the browser | **SQLite compiled to WebAssembly** (`jeep-sqlite` + `sql.js`), saved to IndexedDB | The same plugin API and SQL schema, running inside the browser |

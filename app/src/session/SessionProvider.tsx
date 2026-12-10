@@ -13,6 +13,9 @@ const SESSION_KEY = 'norg.session.userId'
 interface Session {
   user: User
   signOut: () => void
+  /** True right after a new profile was created here: the app then offers presets once. */
+  welcome: boolean
+  endWelcome: () => void
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -20,6 +23,7 @@ const SessionContext = createContext<Session | null>(null)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const db = useDb()
   const [user, setUser] = useState<User | null>(null)
+  const [welcome, setWelcome] = useState(false)
   const [restoring, setRestoring] = useState(() => localStorage.getItem(SESSION_KEY) !== null)
 
   useEffect(() => {
@@ -35,8 +39,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (email: string) => {
-      const { user: signedIn } = await signInWithEmail(db, email)
+      const { user: signedIn, created } = await signInWithEmail(db, email)
       localStorage.setItem(SESSION_KEY, signedIn.id)
+      setWelcome(created)
       setUser(signedIn)
     },
     [db],
@@ -44,13 +49,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     localStorage.removeItem(SESSION_KEY)
+    setWelcome(false)
     setUser(null)
   }, [])
+  const endWelcome = useCallback(() => setWelcome(false), [])
 
   if (restoring) return <div className="p-6 text-slate-500">Opening your notes…</div>
   if (!user) return <SignInPage onSignIn={signIn} />
 
-  return <SessionContext value={{ user, signOut }}>{children}</SessionContext>
+  return <SessionContext value={{ user, signOut, welcome, endWelcome }}>{children}</SessionContext>
 }
 
 // oxlint-disable-next-line react/only-export-components

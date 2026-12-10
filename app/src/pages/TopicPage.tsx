@@ -1,13 +1,14 @@
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
+import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
 import { ListHeader } from '../components/ListHeader'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
 import { listNotesInTopic } from '../data/notes'
-import { getTopic } from '../data/topics'
+import { countTopicContents, deleteTopic, getTopic } from '../data/topics'
 import { useDb } from '../db/DatabaseProvider'
 import { sortItems, useSortState } from '../lib/sort'
-import { preview } from '../lib/text'
+import { countList, preview } from '../lib/text'
 import { useAsync } from '../lib/useAsync'
 import { useSession } from '../session/SessionProvider'
 
@@ -15,6 +16,7 @@ export function TopicPage() {
   const { topicId = '' } = useParams()
   const db = useDb()
   const { user } = useSession()
+  const navigate = useNavigate()
 
   const [sort, chooseSort] = useSortState('notes')
   const { data, error } = useAsync(async () => {
@@ -35,7 +37,36 @@ export function TopicPage() {
         <Breadcrumbs
           items={[{ label: 'Subjects', to: '/' }, { label: subject.title, to: `/subjects/${subject.id}` }, { label: topic.title }]}
         />
-        <h2 className="text-2xl font-semibold">{topic.title}</h2>
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="text-2xl font-semibold">{topic.title}</h2>
+          <DeleteButton
+            title={`Delete topic “${topic.title}”?`}
+            describe={async () => {
+              const c = await countTopicContents(db, topic.id)
+              const list = countList([
+                [c.notes, 'note'],
+                [c.images, 'image'],
+              ])
+              return (
+                <>
+                  {list ? (
+                    <p>
+                      This also deletes everything in it: <strong>{list}</strong>.
+                    </p>
+                  ) : (
+                    <p>This topic has no notes.</p>
+                  )}
+                  <p>The subject’s tags stay; their note counts go down.</p>
+                  <DeleteWarning />
+                </>
+              )
+            }}
+            onDelete={async () => {
+              await deleteTopic(db, user.id, topic.id)
+              navigate(`/subjects/${subject.id}`, { replace: true })
+            }}
+          />
+        </div>
       </div>
 
       <ListHeader title="Notes" sort={sort} onSort={chooseSort} newTo={`/topics/${topic.id}/notes/new`} />

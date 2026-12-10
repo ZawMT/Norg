@@ -7,6 +7,7 @@
  * doesn't support (scripts, unknown tags, arbitrary styles) is dropped.
  */
 import { generateHTML, generateJSON, generateText, type Extensions, type JSONContent } from '@tiptap/core'
+import { TableKit } from '@tiptap/extension-table'
 import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { NoteImage } from './noteImage'
@@ -39,6 +40,8 @@ export const extensions: Extensions = [
   Color,
   BackgroundColor,
   NoteImage,
+  // Tables: from pasted Markdown or web pages. No column resizing: widths follow the content.
+  TableKit.configure({ table: { resizable: false } }),
 ]
 
 /** Browsers report colours as rgb(); normalise anything to that form so values can be compared. */

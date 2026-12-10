@@ -23,3 +23,32 @@ img.note-image {
 .ProseMirror img.note-image.ProseMirror-selectednode {
   outline: 3px solid #0f172a;
 }
+
+/* Tables in notes (from pasted Markdown or web pages), in the editor and when shown.
+   Wide tables scroll sideways instead of stretching the page on a phone. */
+.note-view table,
+.ProseMirror table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.note-view :is(th, td),
+.ProseMirror :is(th, td) {
+  border: 1px solid var(--color-slate-200);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+}
+.note-view th,
+.ProseMirror th {
+  background: var(--color-slate-50);
+  text-align: left;
+}
+.note-view :is(th, td) > p,
+.ProseMirror :is(th, td) > p {
+  margin: 0;
+}
+/* Cells selected by dragging across them in the editor. */
+.ProseMirror .selectedCell {
+  background: var(--color-blue-50);
+}

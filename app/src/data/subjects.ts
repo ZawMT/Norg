@@ -1,6 +1,6 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
-import { subjects, type Subject } from '../db/schema'
+import { images, notes, subjects, tags, topics, type Subject } from '../db/schema'
 
 export function listSubjects(db: Db, ownerId: string): Promise<Subject[]> {
   return db
@@ -41,4 +41,58 @@ export async function createSubject(
   }
   await db.insert(subjects).values(subject)
   return subject
+}
+
+/** What deleting a subject takes with it, for the confirmation. */
+export async function countSubjectContents(db: Db, subjectId: string): Promise<{ topics: number; notes: number; images: number }> {
+  const liveTopics = db
+    .select({ id: topics.id })
+    .from(topics)
+    .where(and(eq(topics.subjectId, subjectId), isNull(topics.deletedAt)))
+  const count = (name: string) => sql<number>`count(*)`.mapWith(Number).as(name)
+  const topicRow = await db
+    .select({ topicCount: count('topic_count') })
+    .from(topics)
+    .where(and(eq(topics.subjectId, subjectId), isNull(topics.deletedAt)))
+    .get()
+  const noteRow = await db
+    .select({ noteCount: count('note_count') })
+    .from(notes)
+    .where(and(inArray(notes.topicId, liveTopics), isNull(notes.deletedAt)))
+    .get()
+  const liveNotes = db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(inArray(notes.topicId, liveTopics), isNull(notes.deletedAt)))
+  const imageRow = await db
+    .select({ imageCount: count('image_count') })
+    .from(images)
+    .where(and(inArray(images.noteId, liveNotes), isNull(images.deletedAt)))
+    .get()
+  return { topics: topicRow?.topicCount ?? 0, notes: noteRow?.noteCount ?? 0, images: imageRow?.imageCount ?? 0 }
+}
+
+/**
+ * Deletes a subject with all its topics, notes, tags and images (soft delete, so Trash can
+ * restore them). Everything still live shares one batch id; items deleted earlier keep theirs.
+ */
+export async function deleteSubject(db: Db, ownerId: string, subjectId: string): Promise<void> {
+  if (!(await getSubject(db, ownerId, subjectId))) throw new Error('This subject doesn’t exist, or isn’t yours.')
+  const deleted = { deletedAt: new Date(), deleteBatchId: crypto.randomUUID() }
+  await db.transaction(async (tx) => {
+    // Bottom up: each step finds its rows through the level above, while that level is still live.
+    const liveTopics = tx
+      .select({ id: topics.id })
+      .from(topics)
+      .where(and(eq(topics.subjectId, subjectId), isNull(topics.deletedAt)))
+    const liveNotes = tx
+      .select({ id: notes.id })
+      .from(notes)
+      .where(and(inArray(notes.topicId, liveTopics), isNull(notes.deletedAt)))
+    await tx.update(images).set(deleted).where(and(inArray(images.noteId, liveNotes), isNull(images.deletedAt)))
+    await tx.update(notes).set(deleted).where(and(inArray(notes.topicId, liveTopics), isNull(notes.deletedAt)))
+    await tx.update(topics).set(deleted).where(and(eq(topics.subjectId, subjectId), isNull(topics.deletedAt)))
+    await tx.update(tags).set(deleted).where(and(eq(tags.subjectId, subjectId), isNull(tags.deletedAt)))
+    await tx.update(subjects).set(deleted).where(eq(subjects.id, subjectId))
+  })
 }

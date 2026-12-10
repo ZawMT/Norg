@@ -1,9 +1,10 @@
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
+import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
 import { RichText } from '../components/RichText'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
-import { getNote } from '../data/notes'
+import { countNoteContents, deleteNote, getNote } from '../data/notes'
 import { useDb } from '../db/DatabaseProvider'
 import { GENERAL_FILTER } from '../lib/tags'
 import { useAsync } from '../lib/useAsync'
@@ -13,6 +14,7 @@ export function NotePage() {
   const { noteId = '' } = useParams()
   const db = useDb()
   const { user } = useSession()
+  const navigate = useNavigate()
   const { data, error } = useAsync(async () => (await getNote(db, user.id, noteId)) ?? null, [db, user.id, noteId])
 
   if (error) return <ErrorMessage message={error} />
@@ -34,9 +36,36 @@ export function NotePage() {
         />
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-2xl font-semibold">{note.title}</h2>
-          <Link to={`/notes/${note.id}/edit`} className="shrink-0 rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
-            Edit
-          </Link>
+          <div className="flex shrink-0 gap-2">
+            <Link to={`/notes/${note.id}/edit`} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
+              Edit
+            </Link>
+            <DeleteButton
+              title={`Delete note “${note.title}”?`}
+              describe={async () => {
+                const { images } = await countNoteContents(db, note.id)
+                return (
+                  <>
+                    <p>
+                      This deletes the note
+                      {images > 0 && (
+                        <>
+                          {' '}
+                          and its <strong>{images === 1 ? '1 image' : `${images} images`}</strong>
+                        </>
+                      )}
+                      .
+                    </p>
+                    <DeleteWarning single />
+                  </>
+                )
+              }}
+              onDelete={async () => {
+                await deleteNote(db, user.id, note.id)
+                navigate(`/topics/${topic.id}`, { replace: true })
+              }}
+            />
+          </div>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {(note.tags.length ? note.tags : [GENERAL_FILTER]).map((t) => (

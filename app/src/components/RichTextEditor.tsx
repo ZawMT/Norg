@@ -2,6 +2,7 @@ import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEd
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getImageUrl } from '../lib/imageStore'
 import { MAX_IMAGE_BYTES, formatBytes } from '../lib/images'
+import { pastedMarkdownHtml } from '../lib/markdownPaste'
 import { NoteImage } from '../lib/noteImage'
 import { BACKGROUND_COLORS, extensions, stripPastedStyles, TEXT_COLORS, toRgb } from '../lib/richText'
 import { PROSE_CLASSES } from './RichText'
@@ -78,6 +79,8 @@ export function RichTextEditor({ value, onChange, onAddImage }: Props) {
     setBusy(false)
     if (errors.length) setImageError(errors.join(' '))
   }
+  // Ctrl/Cmd+Shift+V means "paste as plain text": then Markdown is not converted either.
+  const plainPasteRef = useRef(false)
   const insertRef = useRef(insertImages)
   useEffect(() => {
     insertRef.current = insertImages
@@ -93,11 +96,27 @@ export function RichTextEditor({ value, onChange, onAddImage }: Props) {
         'aria-label': 'Note',
       },
       transformPastedHTML: stripPastedStyles,
-      handlePaste: (_view, event) => {
+      handleKeyDown: (_view, event) => {
+        plainPasteRef.current = event.shiftKey && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'v'
+        return false
+      },
+      handlePaste: (view, event) => {
         const files = imageFiles(event.clipboardData?.files)
-        if (files.length === 0 || !addImageRef.current) return false
+        if (files.length > 0 && addImageRef.current) {
+          event.preventDefault()
+          void insertRef.current(files)
+          return true
+        }
+
+        // Markdown text becomes formatting, except in a code block or with "paste as plain text".
+        const plain = plainPasteRef.current
+        plainPasteRef.current = false
+        if (plain || view.state.selection.$from.parent.type.spec.code) return false
+        const text = event.clipboardData?.getData('text/plain') ?? ''
+        const markdown = pastedMarkdownHtml(text, event.clipboardData?.getData('text/html') || undefined)
+        if (markdown === null) return false
         event.preventDefault()
-        void insertRef.current(files)
+        editorRef.current?.chain().focus().insertContent(stripPastedStyles(markdown)).run()
         return true
       },
       handleDrop: (view, event, _slice, moved) => {
@@ -122,6 +141,10 @@ export function RichTextEditor({ value, onChange, onAddImage }: Props) {
         <EditorContent editor={editor} />
       </div>
       {imageError && <p className="text-sm text-red-700">{imageError}</p>}
+      <p className="text-xs text-slate-500">
+        Pasted Markdown (## headings, - lists, **bold**, `code`…) becomes formatting. To keep the symbols, paste with Ctrl+Shift+V
+        (⌘⇧V on a Mac).
+      </p>
       {onAddImage && (
         <p className="text-xs text-slate-500">
           Images: PNG, JPEG, GIF or WebP, up to {formatBytes(MAX_IMAGE_BYTES)} each. Each image goes on its own line. You can also paste

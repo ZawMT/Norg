@@ -2,15 +2,37 @@
 
 How Norg behaves from a user's point of view. For tables and fields, see [03_db_design.md](03_db_design.md).
 
+This document describes both what the app does **today** and what is **planned**. Anything not built yet is marked **Planned (not built yet)** where it appears, so it's never mistaken for a working feature.
+
+## Status at a glance
+
+| Section | Status |
+|---|---|
+| 1. Structure, lists, sorting | **Built.** Planned: renaming subjects and topics, editing a subject's description, and the visibility setting |
+| 2. Tags | **Built.** Planned: renaming and deleting tags |
+| 3. Note formatting, Markdown, tables, images | **Built.** Planned: toolbar buttons for tables |
+| 4. Study mode | **Built** |
+| 5. Home page (activity streams) | **Planned (not built yet).** Today the home page is the subject list |
+| 6. Search | **Planned (not built yet)** |
+| 7. Sign-in | **Built:** local sign-in by email. **Planned:** username profiles instead of email; the hosted version's sign-in |
+| 8. Sharing, Follow / Ignore | **Planned (not built yet).** Needs the hosted version |
+| 9. Moving notes | **Planned (not built yet)** |
+| 10. Deleting and Trash | **Built:** deleting, with confirmation. **Planned:** Trash and restoring from it |
+| 11. Back up and restore | **Built.** Saving backups on Android is not yet tried on a device |
+| 12. Presets | **Built** |
+
 ## 1. Structure
 
 **Subject → Topic → Note**
 
 | Level | Fields | Rules |
 |---|---|---|
-| Subject | Title, description, visibility | Must exist before any topic or note can be created |
+| Subject | Title, description, visibility (*planned*, see section 8) | Must exist before any topic or note can be created |
 | Topic | Title | Belongs to one subject |
 | Note | Title (**required**), body (optional, rich text), tags (optional) | Belongs to one topic. The body can be left empty and filled in later. |
+
+**Editing:** a note's title, body and tags can be edited at any time.
+**Planned (not built yet):** renaming a subject or topic, and editing a subject's description. Today they are set when created and can't be changed.
 
 ### Lists: subjects, topics, notes
 
@@ -35,7 +57,7 @@ All three lists work the same way.
 - **Several at once:** spaces and commas separate tags, so `costsaving, storage s3` adds three.
 - **Untagged notes** appear under a built-in **`general`** filter. `general` is not stored as a real tag.
 - **Unused tags** (no notes left) stay visible with a count of 0.
-- Tags can be **renamed** (every note using the tag updates) and **deleted**.
+- **Planned (not built yet):** renaming a tag (every note using it updates) and deleting a tag. Today a tag can only be removed from notes one by one; it then stays listed with a count of 0.
 
 ## 3. Note formatting
 
@@ -63,6 +85,22 @@ There's no free colour picker. A small fixed set keeps notes consistent and read
 
 **Pasting** from a website or a document keeps structure (bold, italic, lists, links) but drops its colours and styles, so only palette colours ever appear.
 
+**Markdown.** Markdown typed in the editor turns into formatting as you type (`## ` heading, `- ` list, `**bold**`, `` `code` ``, `> ` quote, ` ``` ` code block, `---` divider). **Pasted** Markdown is converted too: text from a `.md` file, a chat answer or a README pastes as headings, lists, bold, code and links.
+
+- Only **plain text** is converted. A paste that already has formatting (a web page, Word) is pasted as before. Code editors put coloured text without structure on the clipboard; that counts as plain text, so Markdown copied from a code editor is converted.
+- Pasting **inside a code block**, or with **Ctrl+Shift+V** (⌘⇧V on a Mac, "paste as plain text"), keeps the symbols as they are.
+- The editor's rules still apply: no scripts, no web images (`![](…)`), palette colours only.
+- Text that is **indented as a whole** (every line starts with spaces, as when copied from some apps) is pasted as formatting, not as one big code block. Indentation that differs between lines, such as a nested list, is kept.
+- Notes are still stored as rich text (HTML). Markdown is only a way to write them.
+- Known quirk (from the editor library): pasting text with spaced stars, such as `5 * 3 * 2`, can turn the part between the stars into italics. Ctrl+Shift+V avoids it.
+
+### Tables
+
+Notes can contain **tables**, from pasted Markdown (`| a | b |` rows) or pasted from a web page. The first row is a header row. Cells have borders, and a wide table scrolls sideways on a phone instead of stretching the page.
+
+- Click a cell to edit its text. **Tab** moves to the next cell; Tab in the last cell adds a row.
+- **Planned (not built yet):** toolbar buttons to insert a table and to add or remove rows and columns. Today a table can only come from pasting.
+
 ### Images
 
 - An image is **always on its own line**, never inside text. Inserting one in the middle of a sentence splits the line around it. After inserting, the cursor moves to the line below.
@@ -82,6 +120,8 @@ There's no free colour picker. A small fixed set keeps notes consistent and read
 - Deleted notes (including those in Trash) never appear.
 
 ## 5. Home page
+
+**Planned (not built yet).** Today the home page is the list of subjects. The streams below need the activity data, and *Recent updates* needs the hosted version with sharing (section 8).
 
 Two streams, showing the latest **3** entries each, with a "See all" link:
 
@@ -108,6 +148,8 @@ Two streams, showing the latest **3** entries each, with a "See all" link:
 
 ## 6. Search
 
+**Planned (not built yet).** There is no search in the app today.
+
 | Mode | Searches |
 |---|---|
 | **Quick search** | Subject title and description |
@@ -119,6 +161,7 @@ Search covers the user's own subjects and other users' public subjects. Ignored 
 
 ### Local version (now)
 
+- **Planned change (not built yet):** profiles will be chosen by a **username** instead of an email address, since nothing is checked locally. Existing email profiles will keep their notes.
 - The user signs in with an **email address only**. There is no password.
   - **New email:** a user is created and signed in.
   - **Existing email:** signs in as that user. Nothing is created.
@@ -130,6 +173,8 @@ Search covers the user's own subjects and other users' public subjects. Ignored 
 There is deliberately **no local password**. The database is on the device, so a password checked by the app would protect nothing. Device security (screen lock) is the real protection. Locally the email is not verified. It is verified when the user first signs in to the hosted version.
 
 ### Hosted version (later)
+
+**Planned (not built yet).** There is no server yet: everything below describes the future hosted version.
 
 **Self-registration by email, confirmed with a one-time code (OTP):**
 
@@ -159,7 +204,7 @@ The same flow is used to sign in again later, so there are no passwords to remem
 
 ## 8. Sharing (hosted version)
 
-Sharing needs the hosted version. A device on its own can't share.
+**Planned (not built yet).** Sharing, visibility and Follow / Ignore need the hosted version, which doesn't exist yet. Today every subject is private to its profile on the device.
 
 - **Shared unit:** a whole **subject**. All of it is shared or none of it.
 - **Visibility:** `private` (owner only, the default) or `public` (any **signed-in** user).
@@ -180,6 +225,8 @@ No notifications (push or email) are planned.
 
 ## 9. Moving notes
 
+**Planned (not built yet).** Today a note stays in the topic it was created in.
+
 - One note, many notes, or **all** notes can be moved to another topic **in the same subject**.
 - The target list includes **"+ New topic…"**, so a topic can be split in one step.
 - Moving across subjects is **not allowed**, because tags belong to a subject.
@@ -190,13 +237,24 @@ No notifications (push or email) are planned.
 
 ### Confirmation
 
-Deleting a subject or topic deletes everything under it, and always asks first, showing what will be lost:
+Subjects, topics and notes each have a **Delete** button on their page. Deleting a subject or topic deletes everything under it. Every delete asks first, in the app's own dialog (not the browser's), showing what will be lost, counted when the dialog opens:
 
 > **Delete topic "S3"?**
-> This will delete **12 notes**. They will no longer appear in any tag, search or feed.
+> This also deletes everything in it: **12 notes and 1 image**.
+> The subject's tags stay; their note counts go down.
+> They will no longer appear anywhere, including tag views and backups. If you might need them again, **make a backup first**.
 > [Cancel] [Delete]
 
+- A subject's dialog lists its topics, notes and images, plus all its tags. A note's dialog mentions its images.
+- **Cancel** has the focus, so pressing Enter by accident never deletes. Esc, or a click outside the dialog, also cancels.
+- After deleting, the app goes one level up: a note → its topic, a topic → its subject, a subject → the subject list.
+- Deleting never changes "last edited", so it never shows up as an edit.
+- Deleting is a soft delete (see [03_db_design.md](03_db_design.md), "Soft delete"). Items are hidden everywhere but kept, with their image files, so the Trash below can restore them once it is built.
+- **Today, deleted items can't be brought back in the app.** The only way back is restoring a backup made before the delete, which is why the dialog suggests one.
+
 ### Trash
+
+**Planned (not built yet).** There is no Trash page yet, and nothing is removed for good after 30 days yet.
 
 - Deleted subjects, topics and single notes go to **Trash**.
 - Items stay in Trash for **30 days**, then are removed permanently.
@@ -205,6 +263,8 @@ Deleting a subject or topic deletes everything under it, and always asks first, 
 
 ### Restore rules
 
+**Planned (not built yet)**, together with Trash. (Not to be confused with restoring a backup, section 11, which is built.)
+
 - **Restoring a topic** brings back only the notes deleted **together with it**. A note deleted separately before the topic stays in Trash as its own item.
   *Example:* note A is deleted on Monday, and its topic S3 on Tuesday. Restoring S3 does **not** bring back note A.
 - **Restoring a note whose topic is in Trash** also restores the topic, and the user is told.
@@ -212,13 +272,13 @@ Deleting a subject or topic deletes everything under it, and always asks first, 
 
 ## 11. Back up and restore
 
-Notes are stored only on the device (the browser or the Android app). Clearing browser data, or the browser removing site data, loses them. Backups protect against that, and are also how notes move to another device or profile. The **Back up** button in the header opens the page.
+Notes are stored only on the device (the browser or the Android app). Clearing browser data, or the browser removing site data, loses them. Backups protect against that, and are also how notes move to another device or profile. **Back up and restore** in the header menu (☰) opens the page.
 
 ### Back up
 
 - **One click.** The whole current profile is saved as one file: every subject, with its topics, notes, tags (including tags no note uses) and images. Items in Trash are not included.
 - **Browser:** a normal download, which goes straight to the Downloads folder, for example `norg-backup-zaw-2026-12-10.json`. Browsers don't allow saving silently anywhere else.
-- **Android:** saved silently to `Documents/Norg/`.
+- **Android:** saved silently to `Documents/Norg/`. *Built, but not yet tried on a real device.*
 - The page shows when the last backup was saved, with the time: **"Last backup: today at 17:04"**, or **"5 days ago (5 Dec 2026, 17:04)"**. This is remembered per profile on the device.
 - A warning below the button: the app can't see the Downloads folder (on Android, `Documents/Norg`), so it doesn't know if a backup file is later deleted or moved. "Last backup" only says when one was saved. The user is told not to delete the file, and to copy it somewhere else too (a cloud drive or a USB stick).
 - File format: JSON, nested subject → topic → note, with images as base64 text and a format version number. A file from a newer app version is refused with a message.
@@ -249,3 +309,15 @@ Details:
 - Restored items keep their ids, unless the id is already used on the device (for example by another profile, or by something in Trash). Then they get new ids.
 - Restored subjects are always **private**.
 - Known limit: restoring the same backup **twice into a different profile on the same device** shows notes with images as conflicts, even when they look the same. Their images got new ids the first time.
+
+## 12. Presets
+
+Presets are ready-made subjects with notes (for example an exam syllabus, or a language's basics), so a new user has something to start from or learn with.
+
+- **New profile:** right after a new profile is created, the app shows **"Welcome to Norg"** with the list of presets, each with a checkbox, its description and its number of topics and notes. **Add selected** adds the ticked ones; **Skip, start empty** goes to the empty subject list. The offer is shown only once. It is skipped automatically if the app has no presets, and going anywhere from the menu leaves it.
+- **Later:** **Presets** in the header menu (☰) shows the same list at any time.
+- **Adding a preset is a normal restore** (section 11): new subjects, topics and notes are added; ones with the same id or title are merged; a note that differs from the user's is a conflict, with the same choices (Overwrite all, Skip all, Decide one by one). Nothing is deleted. Adding the same preset again changes nothing unless the preset or the user's notes changed.
+- Several ticked presets are added together, in one step.
+- Presets are bundled with the app, so they work offline. They are loaded only when the list opens.
+
+How preset files are made: see [../tech/09_presets.md](../tech/09_presets.md).

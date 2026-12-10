@@ -31,3 +31,32 @@ export function PlusIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   )
 }
+
+/** The app's logo: an open book with a pen writing on the right page. Same drawing as public/favicon.svg. */
+export function LogoIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 7C10 5.6 7 5.2 3 5.6v12.6c4-.4 7 0 9 1.4 2-1.4 5-1.8 9-1.4V12" />
+      <path d="M12 7v12.6" />
+      <path d="M15 13.5l6-6.5 1.6 1.5-6 6.5-2.3.8z" />
+    </svg>
+  )
+}
+
+/** A bin: delete. */
+export function TrashIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+    </svg>
+  )
+}
+
+/** Three lines: open the menu. */
+export function MenuIcon({ className = 'h-5 w-5' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  )
+}

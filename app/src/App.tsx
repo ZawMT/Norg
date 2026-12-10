@@ -1,4 +1,7 @@
-import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router'
+import { HeaderMenu } from './components/HeaderMenu'
+import { LogoIcon } from './components/icons'
 import { DatabaseProvider } from './db/DatabaseProvider'
 import { BackupPage } from './pages/BackupPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
@@ -7,30 +10,32 @@ import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
 import { TagPage } from './pages/TagPage'
 import { TopicPage } from './pages/TopicPage'
+import { PresetsPage } from './pages/PresetsPage'
+import { VersionHistoryPage, VersionPage } from './pages/VersionPages'
+import { WelcomePage } from './pages/WelcomePage'
 import { SessionProvider, useSession } from './session/SessionProvider'
 
 function Layout() {
-  const { user, signOut } = useSession()
+  const { user, signOut, welcome, endWelcome } = useSession()
+  // Going anywhere from the menu leaves the welcome screen (it is only offered once).
+  const location = useLocation()
+  const firstLocation = useRef(location.key)
+  useEffect(() => {
+    if (location.key !== firstLocation.current) endWelcome()
+  }, [location.key, endWelcome])
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-semibold">
+          <Link to="/" className="flex items-center gap-2 text-lg font-semibold">
+            <LogoIcon />
             Norg
           </Link>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-slate-600">{user.email}</span>
-            <Link to="/backup" className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100">
-              Back up
-            </Link>
-            <button type="button" onClick={signOut} className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100">
-              Sign out
-            </button>
-          </div>
+          <HeaderMenu account={user.email ?? user.displayName} onSignOut={signOut} />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <Outlet />
+        {welcome ? <WelcomePage /> : <Outlet />}
       </main>
     </div>
   )
@@ -51,6 +56,9 @@ export default function App() {
               <Route path="notes/:noteId" element={<NotePage />} />
               <Route path="notes/:noteId/edit" element={<NoteEditorPage />} />
               <Route path="backup" element={<BackupPage />} />
+              <Route path="presets" element={<PresetsPage />} />
+              <Route path="versions" element={<VersionHistoryPage />} />
+              <Route path="versions/:version" element={<VersionPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

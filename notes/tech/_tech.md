@@ -9,3 +9,5 @@
 | [05_running_local.md](05_running_local.md) | How to run and try the app locally in a browser, and where the data is saved |
 | [06_running_android.md](06_running_android.md) | How to run and try the app on an Android emulator or phone |
 | [07_testing.md](07_testing.md) | How to run the automated tests, what they cover, and how to add more |
+| [08_versions.md](08_versions.md) | How app versions and release notes work, and how to add a version |
+| [09_presets.md](09_presets.md) | How to make preset files (ready-made subjects) |

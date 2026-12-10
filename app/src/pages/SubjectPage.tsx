@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
+import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
 import { ListHeader } from '../components/ListHeader'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
-import { getSubject } from '../data/subjects'
+import { countSubjectContents, deleteSubject, getSubject } from '../data/subjects'
 import { countUntaggedNotes, listTags } from '../data/tags'
 import { createTopic, listTopics } from '../data/topics'
 import { useDb } from '../db/DatabaseProvider'
 import { sortItems, useSortState } from '../lib/sort'
 import { GENERAL_FILTER } from '../lib/tags'
+import { countList } from '../lib/text'
 import { useAsync } from '../lib/useAsync'
 import { useSession } from '../session/SessionProvider'
 
@@ -17,6 +19,7 @@ export function SubjectPage() {
   const { subjectId = '' } = useParams()
   const db = useDb()
   const { user } = useSession()
+  const navigate = useNavigate()
 
   const { data, error, reload } = useAsync(async () => {
     const subject = await getSubject(db, user.id, subjectId)
@@ -57,7 +60,36 @@ export function SubjectPage() {
     <div className="space-y-8">
       <div>
         <Breadcrumbs items={[{ label: 'Subjects', to: '/' }, { label: subject.title }]} />
-        <h2 className="text-2xl font-semibold">{subject.title}</h2>
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="text-2xl font-semibold">{subject.title}</h2>
+          <DeleteButton
+            title={`Delete subject “${subject.title}”?`}
+            describe={async () => {
+              const c = await countSubjectContents(db, subject.id)
+              const list = countList([
+                [c.topics, 'topic'],
+                [c.notes, 'note'],
+                [c.images, 'image'],
+              ])
+              return (
+                <>
+                  {list ? (
+                    <p>
+                      This also deletes everything in it: <strong>{list}</strong>, plus all its tags.
+                    </p>
+                  ) : (
+                    <p>This subject has no topics or notes. Its tags are deleted too.</p>
+                  )}
+                  <DeleteWarning />
+                </>
+              )
+            }}
+            onDelete={async () => {
+              await deleteSubject(db, user.id, subject.id)
+              navigate('/', { replace: true })
+            }}
+          />
+        </div>
         {subject.description && <p className="mt-1 text-slate-600">{subject.description}</p>}
       </div>
 
