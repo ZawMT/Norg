@@ -209,3 +209,43 @@ Deleting a subject or topic deletes everything under it, and always asks first, 
   *Example:* note A is deleted on Monday, and its topic S3 on Tuesday. Restoring S3 does **not** bring back note A.
 - **Restoring a note whose topic is in Trash** also restores the topic, and the user is told.
 - Restoring a subject works the same way, one level up.
+
+## 11. Back up and restore
+
+Notes are stored only on the device (the browser or the Android app). Clearing browser data, or the browser removing site data, loses them. Backups protect against that, and are also how notes move to another device or profile. The **Back up** button in the header opens the page.
+
+### Back up
+
+- **One click.** The whole current profile is saved as one file: every subject, with its topics, notes, tags (including tags no note uses) and images. Items in Trash are not included.
+- **Browser:** a normal download, which goes straight to the Downloads folder, for example `norg-backup-zaw-2026-12-10.json`. Browsers don't allow saving silently anywhere else.
+- **Android:** saved silently to `Documents/Norg/`.
+- The page shows when the last backup was saved, with the time: **"Last backup: today at 17:04"**, or **"5 days ago (5 Dec 2026, 17:04)"**. This is remembered per profile on the device.
+- A warning below the button: the app can't see the Downloads folder (on Android, `Documents/Norg`), so it doesn't know if a backup file is later deleted or moved. "Last backup" only says when one was saved. The user is told not to delete the file, and to copy it somewhere else too (a cloud drive or a USB stick).
+- File format: JSON, nested subject → topic → note, with images as base64 text and a format version number. A file from a newer app version is refused with a message.
+
+### Restore (merge)
+
+Restore adds the backup to the current profile. **Nothing is deleted.** Before anything changes, the app compares the backup with what is on the device:
+
+| Level | "The same" means (only live items, not Trash) | If the same | If not |
+|---|---|---|---|
+| Subject | Same id, or else same title (ignoring upper/lower case), in this profile | Merged: its own title and description stay | Added |
+| Topic | Inside a matched subject: same id, or else same title | Merged: its notes are compared | Added |
+| Note | Inside a matched topic: same id, or else same title | Same title, body and tags: left alone quietly. Different: a **conflict** | Added |
+
+Tags are matched by name in the subject, and missing ones are added.
+
+**Conflicts.** When some notes differ, the user chooses once:
+
+1. **Overwrite all**: the backup's version replaces each one.
+2. **Skip all**: the notes on the device are kept.
+3. **Decide one by one**: each conflict shows both versions side by side (title, last edit time, tags, text), with **Overwrite** and **Skip**. A **"Don't ask anymore"** checkbox applies the choice to all the remaining conflicts.
+
+**Cancel** is possible at any step before the restore runs, and nothing changes. The restore itself runs as one step: if it fails, nothing is changed. At the end, a summary shows what happened (added, overwritten, skipped, already up to date).
+
+Details:
+
+- An overwritten note keeps the backup's "last edited" time. Images the backup version doesn't use are removed.
+- Restored items keep their ids, unless the id is already used on the device (for example by another profile, or by something in Trash). Then they get new ids.
+- Restored subjects are always **private**.
+- Known limit: restoring the same backup **twice into a different profile on the same device** shows notes with images as conflicts, even when they look the same. Their images got new ids the first time.

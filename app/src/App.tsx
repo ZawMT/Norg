@@ -1,5 +1,6 @@
 import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router'
 import { DatabaseProvider } from './db/DatabaseProvider'
+import { BackupPage } from './pages/BackupPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
 import { NotePage } from './pages/NotePage'
 import { SubjectPage } from './pages/SubjectPage'
@@ -19,6 +20,9 @@ function Layout() {
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="text-slate-600">{user.email}</span>
+            <Link to="/backup" className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100">
+              Back up
+            </Link>
             <button type="button" onClick={signOut} className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100">
               Sign out
             </button>
@@ -46,6 +50,7 @@ export default function App() {
               <Route path="topics/:topicId/notes/new" element={<NoteEditorPage />} />
               <Route path="notes/:noteId" element={<NotePage />} />
               <Route path="notes/:noteId/edit" element={<NoteEditorPage />} />
+              <Route path="backup" element={<BackupPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

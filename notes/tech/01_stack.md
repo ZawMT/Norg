@@ -22,6 +22,7 @@ Build **one web app**. Run it in the browser on desktop, and package it as an An
 | Storage on Android | **SQLite**, native, through `@capacitor-community/sqlite` | A real database file in the app's private storage |
 | Storage in the browser | **SQLite compiled to WebAssembly** (`jeep-sqlite` + `sql.js`), saved to IndexedDB | The same plugin API and SQL schema, running inside the browser |
 | Image files | **IndexedDB** (`norg-images` store), on both platforms | Image bytes, kept out of SQLite. On Android, the web view keeps IndexedDB in the app's private storage. *Later:* uploaded to object storage (for example Amazon S3) when syncing. |
+| Backup files on Android | **`@capacitor/filesystem`** | Saves backup files to `Documents/Norg/` with no dialog. In the browser, a normal download is used. |
 | Routing | **React Router** | Pages and navigation |
 | Linting | **oxlint** | Fast lint checks (comes with the Vite template) |
 | Android app | **Capacitor** | Wraps the web app as an installable Android app |
