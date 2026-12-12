@@ -6,11 +6,21 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'app/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/**'
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
       - run: cd app && npm ci && npm test && npm run build
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
