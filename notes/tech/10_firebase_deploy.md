@@ -135,6 +135,42 @@ Firebase keeps past releases. In the console, open **Hosting**, find the release
 
 Spark plan, roughly: 10 GB of stored files and 360 MB of downloads per day (about 10 GB a month). Each visitor downloads the app (with presets and images inside them), so keep presets light (see [09_presets.md](09_presets.md)). If a limit is reached, the site stops serving until the next day. There is no charge.
 
-## Still to do
+## Automatic deploys (CI/CD)
 
-- CI/CD: deploy on push to `main` with GitHub Actions (`firebase init hosting:github`).
+GitHub Actions builds and deploys the app, so a manual deploy is rarely needed:
+
+| Event | Workflow file | Result |
+|---|---|---|
+| Push to `main` (including a merged pull request) | `.github/workflows/firebase-hosting-merge.yml` | Deployed to the live site |
+| Pull request opened or updated | `.github/workflows/firebase-hosting-pull-request.yml` | Deployed to a preview; its URL is posted as a comment on the pull request |
+
+Both run `cd app && npm ci && npm test && npm run build` on Node 24, then deploy. A failing test stops the deploy, so a broken preset never reaches users.
+
+They run only when `app/`, `firebase.json`, `.firebaserc` or the workflow files change. A commit that touches only `notes/` doesn't build or deploy.
+
+Progress and logs: the repo's **Actions** tab on GitHub.
+
+### How it was set up
+
+From the repo root: `firebase init hosting:github`, with these answers:
+
+| Prompt | Answer |
+|---|---|
+| Repository | `ZawMT/Norg` |
+| Run a build script before every deploy? | Yes: `cd app && npm ci && npm test && npm run build` |
+| Deploy to the live channel when a PR is merged? | Yes, branch `main` |
+| Install agent skills? | No |
+
+The GitHub account authorised in the browser must have admin access to the repo, because the command saves a secret there.
+
+The command:
+
+- creates a service account in Google Cloud, `github-action-…`, allowed only to deploy Hosting;
+- saves its key as the GitHub secret `FIREBASE_SERVICE_ACCOUNT_NORG_7A062` (repo **Settings › Secrets and variables › Actions**). The workflows refer to it by name only;
+- writes the two workflow files.
+
+Then the files were edited by hand: `actions/setup-node` pins Node 24 and caches npm downloads, and `paths:` limits when they run.
+
+If the command fails with "Service account … does not exist" (HTTP 404), the new account hasn't reached all of Google's servers yet. Wait a minute and run it again.
+
+Previews only run for branches in this repo, not for pull requests from other people's forks, so the deploy key can't be used by strangers.
