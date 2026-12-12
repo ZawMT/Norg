@@ -11,3 +11,4 @@
 | [07_testing.md](07_testing.md) | How to run the automated tests, what they cover, and how to add more |
 | [08_versions.md](08_versions.md) | How app versions and release notes work, and how to add a version |
 | [09_presets.md](09_presets.md) | How to make preset files (ready-made subjects) |
+| [10_firebase_deploy.md](10_firebase_deploy.md) | How the web app is deployed to Firebase Hosting, and why a preview comes first |
