@@ -1,7 +1,16 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
 import { images, notes, topics, type Subject, type Topic } from '../db/schema'
+import { assertTitleFree, sameTitle } from '../lib/text'
 import { getSubject } from './subjects'
+
+/** The subject's live topics, for the duplicate-title check. */
+function topicTitles(db: Db, subjectId: string) {
+  return db
+    .select({ id: topics.id, title: topics.title })
+    .from(topics)
+    .where(and(eq(topics.subjectId, subjectId), isNull(topics.deletedAt)))
+}
 
 export interface TopicSummary {
   id: string
@@ -44,6 +53,7 @@ export async function getTopic(
 export async function createTopic(db: Db, subjectId: string, title: string): Promise<Topic> {
   const trimmed = title.trim()
   if (!trimmed) throw new Error('Topic title is required.')
+  assertTitleFree(await topicTitles(db, subjectId), trimmed, 'topic')
 
   const now = new Date()
   const topic: Topic = {
@@ -57,6 +67,20 @@ export async function createTopic(db: Db, subjectId: string, title: string): Pro
   }
   await db.insert(topics).values(topic)
   return topic
+}
+
+/** Renames a topic. Counts as an update, so the topic moves up when sorted by last updated. */
+export async function updateTopic(db: Db, ownerId: string, topicId: string, title: string): Promise<Topic> {
+  const trimmed = title.trim()
+  if (!trimmed) throw new Error('Topic title is required.')
+  const found = await getTopic(db, ownerId, topicId)
+  if (!found) throw new Error('This topic doesn’t exist, or isn’t yours.')
+  // Only a new title is checked, so a duplicate made before this rule can still be edited.
+  if (!sameTitle(found.topic.title, trimmed)) assertTitleFree(await topicTitles(db, found.topic.subjectId), trimmed, 'topic', topicId)
+
+  const changes = { title: trimmed, updatedAt: new Date() }
+  await db.update(topics).set(changes).where(eq(topics.id, topicId))
+  return { ...found.topic, ...changes }
 }
 
 /** What deleting a topic takes with it, for the confirmation. */

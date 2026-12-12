@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
+import { MoveNoteButton } from '../components/MoveNoteButton'
 import { RichText } from '../components/RichText'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
@@ -15,7 +16,7 @@ export function NotePage() {
   const db = useDb()
   const { user } = useSession()
   const navigate = useNavigate()
-  const { data, error } = useAsync(async () => (await getNote(db, user.id, noteId)) ?? null, [db, user.id, noteId])
+  const { data, error, reload } = useAsync(async () => (await getNote(db, user.id, noteId)) ?? null, [db, user.id, noteId])
 
   if (error) return <ErrorMessage message={error} />
   if (data === undefined) return <Loading />
@@ -40,6 +41,7 @@ export function NotePage() {
             <Link to={`/notes/${note.id}/edit`} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
               Edit
             </Link>
+            <MoveNoteButton noteId={note.id} noteTitle={note.title} topicId={topic.id} subjectId={subject.id} onMoved={reload} />
             <DeleteButton
               title={`Delete note “${note.title}”?`}
               describe={async () => {

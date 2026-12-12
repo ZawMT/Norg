@@ -4,7 +4,12 @@ interface Props {
   title: string
   children: ReactNode
   confirmLabel: string
-  /** Runs when the user confirms. The dialog shows "Working…" until it finishes, and any error inside the dialog. */
+  /** Shown on the confirm button while onConfirm runs. */
+  busyLabel?: string
+  /** "danger" (red, for deleting) or "primary" (dark, for other actions). */
+  tone?: 'danger' | 'primary'
+  confirmDisabled?: boolean
+  /** Runs when the user confirms. The dialog shows busyLabel until it finishes, and any error inside the dialog. */
   onConfirm: () => Promise<void>
   onClose: () => void
 }
@@ -14,7 +19,16 @@ interface Props {
  * Built on <dialog>: the page behind can't be used while it is open, Esc cancels,
  * and Cancel has the focus, so pressing Enter by accident never deletes anything.
  */
-export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClose }: Props) {
+export function ConfirmDialog({
+  title,
+  children,
+  confirmLabel,
+  busyLabel = 'Deleting…',
+  tone = 'danger',
+  confirmDisabled = false,
+  onConfirm,
+  onClose,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -59,8 +73,13 @@ export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClos
           <button type="button" autoFocus onClick={onClose} disabled={busy} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100 disabled:opacity-50">
             Cancel
           </button>
-          <button type="button" onClick={confirm} disabled={busy} className="rounded bg-red-700 px-4 py-2 text-white hover:bg-red-800 disabled:opacity-50">
-            {busy ? 'Deleting…' : confirmLabel}
+          <button
+            type="button"
+            onClick={confirm}
+            disabled={busy || confirmDisabled}
+            className={`rounded px-4 py-2 text-white disabled:opacity-50 ${tone === 'danger' ? 'bg-red-700 hover:bg-red-800' : 'bg-slate-900 hover:bg-slate-700'}`}
+          >
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

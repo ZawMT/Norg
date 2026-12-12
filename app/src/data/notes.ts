@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
 import { images, notes, noteTags, tags, topics, type Note, type Subject, type Topic } from '../db/schema'
 import { GENERAL_FILTER } from '../lib/tags'
+import { assertTitleFree, sameTitle } from '../lib/text'
 import { deleteImageBlobs, syncNoteImages } from './images'
 import { isUntagged, setNoteTags, tagNamesForNotes } from './tags'
 import { getTopic } from './topics'
@@ -106,6 +107,14 @@ export interface NoteInput {
   tags: string[]
 }
 
+/** The topic's live notes, for the duplicate-title check. */
+function noteTitles(db: Db, topicId: string) {
+  return db
+    .select({ id: notes.id, title: notes.title })
+    .from(notes)
+    .where(and(eq(notes.topicId, topicId), isNull(notes.deletedAt)))
+}
+
 function cleanInput(input: NoteInput) {
   const title = input.title.trim()
   if (!title) throw new Error('Note title is required.')
@@ -114,6 +123,7 @@ function cleanInput(input: NoteInput) {
 
 export async function createNote(db: Db, topic: Topic, input: NoteInput): Promise<string> {
   const { title, body } = cleanInput(input)
+  assertTitleFree(await noteTitles(db, topic.id), title, 'note')
   const now = new Date()
   const id = crypto.randomUUID()
   let removedImages: string[] = []
@@ -128,6 +138,8 @@ export async function createNote(db: Db, topic: Topic, input: NoteInput): Promis
 
 export async function updateNote(db: Db, note: Note, subjectId: string, input: NoteInput): Promise<void> {
   const { title, body } = cleanInput(input)
+  // Only a new title is checked, so a duplicate made before this rule can still be edited.
+  if (!sameTitle(note.title, title)) assertTitleFree(await noteTitles(db, note.topicId), title, 'note', note.id)
   let removedImages: string[] = []
   await db.transaction(async (tx) => {
     await tx.update(notes).set({ title, body, updatedAt: new Date() }).where(eq(notes.id, note.id))
@@ -136,6 +148,28 @@ export async function updateNote(db: Db, note: Note, subjectId: string, input: N
     removedImages = await syncNoteImages(tx, note.id, subjectId, body ?? '')
   })
   await deleteImageBlobs(removedImages)
+}
+
+/**
+ * Moves a note to another topic in the same subject (design 02, section 9).
+ * Not an edit: "last edited" stays, so a move never shows in the feeds. Tags and images stay with the note.
+ * Refused if the target topic already has a note with the same title: rename the note first.
+ */
+export async function moveNote(db: Db, ownerId: string, noteId: string, targetTopicId: string): Promise<void> {
+  const found = await getNote(db, ownerId, noteId)
+  if (!found) throw new Error('This note doesn’t exist, or isn’t yours.')
+  if (found.topic.id === targetTopicId) throw new Error('The note is already in this topic.')
+  const target = await getTopic(db, ownerId, targetTopicId)
+  if (!target) throw new Error('That topic doesn’t exist, or isn’t yours.')
+  if (target.subject.id !== found.subject.id) throw new Error('A note can only move to a topic in the same subject.')
+
+  const taken = (await noteTitles(db, targetTopicId)).find((n) => sameTitle(n.title, found.note.title))
+  if (taken) {
+    throw new Error(
+      `Topic “${target.topic.title}” already has a note named “${taken.title}”. Change this note’s title first, then move it.`,
+    )
+  }
+  await db.update(notes).set({ topicId: targetTopicId }).where(eq(notes.id, noteId))
 }
 
 /** What deleting a note takes with it, for the confirmation. */

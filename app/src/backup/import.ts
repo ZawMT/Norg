@@ -21,6 +21,7 @@ import type { Db, Queryable } from '../db'
 import { images, notes, subjects, tags, topics } from '../db/schema'
 import { syncNoteImages } from '../data/images'
 import { setNoteTags, tagNamesForNotes } from '../data/tags'
+import { sameTitle } from '../lib/text'
 import { deleteImageBlobs, putImageBlob } from '../lib/imageStore'
 import { imageIdsInHtml } from '../lib/images'
 import { base64ToBlob, type BackupFile, type BackupImage, type BackupNote, type BackupSubject, type BackupTopic } from './format'
@@ -78,8 +79,6 @@ export interface ImportResult {
   notesSkipped: number
   notesUnchanged: number
 }
-
-const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 const sameTags = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join(' ') === [...b].sort().join(' ')
 

@@ -1,6 +1,15 @@
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db } from '../db'
 import { images, notes, subjects, tags, topics, type Subject } from '../db/schema'
+import { assertTitleFree, sameTitle } from '../lib/text'
+
+/** The profile's live subjects, for the duplicate-title check. */
+function subjectTitles(db: Db, ownerId: string) {
+  return db
+    .select({ id: subjects.id, title: subjects.title })
+    .from(subjects)
+    .where(and(eq(subjects.ownerId, ownerId), isNull(subjects.deletedAt)))
+}
 
 export function listSubjects(db: Db, ownerId: string): Promise<Subject[]> {
   return db
@@ -26,6 +35,7 @@ export async function createSubject(
 ): Promise<Subject> {
   const title = input.title.trim()
   if (!title) throw new Error('Subject title is required.')
+  assertTitleFree(await subjectTitles(db, ownerId), title, 'subject')
 
   const now = new Date()
   const subject: Subject = {
@@ -41,6 +51,28 @@ export async function createSubject(
   }
   await db.insert(subjects).values(subject)
   return subject
+}
+
+/**
+ * Renames a subject and/or changes its description. An empty description is stored as none.
+ * Counts as an update, so the subject moves up when sorted by last updated.
+ */
+export async function updateSubject(
+  db: Db,
+  ownerId: string,
+  subjectId: string,
+  input: { title: string; description?: string | null },
+): Promise<Subject> {
+  const title = input.title.trim()
+  if (!title) throw new Error('Subject title is required.')
+  const subject = await getSubject(db, ownerId, subjectId)
+  if (!subject) throw new Error('This subject doesn’t exist, or isn’t yours.')
+  // Only a new title is checked, so a duplicate made before this rule can still be edited.
+  if (!sameTitle(subject.title, title)) assertTitleFree(await subjectTitles(db, ownerId), title, 'subject', subjectId)
+
+  const changes = { title, description: input.description?.trim() || null, updatedAt: new Date() }
+  await db.update(subjects).set(changes).where(eq(subjects.id, subjectId))
+  return { ...subject, ...changes }
 }
 
 /** What deleting a subject takes with it, for the confirmation. */

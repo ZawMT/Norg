@@ -8,7 +8,7 @@ This document describes both what the app does **today** and what is **planned**
 
 | Section | Status |
 |---|---|
-| 1. Structure, lists, sorting | **Built.** Planned: renaming subjects and topics, editing a subject's description, and the visibility setting |
+| 1. Structure, lists, sorting | **Built.** Planned: the visibility setting |
 | 2. Tags | **Built.** Planned: renaming and deleting tags |
 | 3. Note formatting, Markdown, tables, images | **Built.** Planned: toolbar buttons for tables |
 | 4. Study mode | **Built** |
@@ -16,7 +16,7 @@ This document describes both what the app does **today** and what is **planned**
 | 6. Search | **Planned (not built yet)** |
 | 7. Sign-in | **Built:** local sign-in by email. **Planned:** username profiles instead of email; the hosted version's sign-in |
 | 8. Sharing, Follow / Ignore | **Planned (not built yet).** Needs the hosted version |
-| 9. Moving notes | **Planned (not built yet)** |
+| 9. Moving notes | **Built** for one note at a time. Planned: moving many notes, and "+ New topic…" |
 | 10. Deleting and Trash | **Built:** deleting, with confirmation. **Planned:** Trash and restoring from it |
 | 11. Back up and restore | **Built.** Saving backups on Android is not yet tried on a device |
 | 12. Presets | **Built** |
@@ -32,7 +32,21 @@ This document describes both what the app does **today** and what is **planned**
 | Note | Title (**required**), body (optional, rich text), tags (optional) | Belongs to one topic. The body can be left empty and filled in later. |
 
 **Editing:** a note's title, body and tags can be edited at any time.
-**Planned (not built yet):** renaming a subject or topic, and editing a subject's description. Today they are set when created and can't be changed.
+A subject's title and description, and a topic's title, can be edited too: **Edit** next to **Delete** on the subject or topic page opens a small form in place of the heading.
+
+- The title is required; Save stays disabled while it's empty. Spaces at either end are removed.
+- Clearing a subject's description removes it.
+- **Cancel** or **Esc** closes the form without saving.
+- Saving counts as an update of that subject or topic only: it moves up when the list is sorted by last updated. Its topics and notes are unchanged, and so is the parent subject's time when a topic is renamed.
+- See **Unique titles** below.
+
+**Unique titles.** Two subjects in a profile, two topics in a subject, or two notes in a topic can't have the same title. "The same" ignores case and spaces at either end, so "AWS" and " aws " match. This is checked when creating and when renaming (or editing a note), and the item isn't saved:
+
+- "You already have a subject named “AWS”. Choose another title."
+- "This subject already has a topic named “S3”. Choose another title."
+- "This topic already has a note named “Lifecycle”. Choose another title."
+
+The same title is fine in another place: topic "S3" in two subjects, or note "Lifecycle" in two topics. Deleted items don't count. Changing only the case of an item's own title ("aws" to "AWS") is allowed. Restoring a backup or adding a preset already matches by title, so it merges into the existing subject, topic or note instead of adding a duplicate.
 
 ### Lists: subjects, topics, notes
 
@@ -225,10 +239,12 @@ No notifications (push or email) are planned.
 
 ## 9. Moving notes
 
-**Planned (not built yet).** Today a note stays in the topic it was created in.
+**Move** on a note's page opens a dialog listing the subject's other topics, with their note counts. Pick one and click **Move**; the note's page then shows its new topic in the breadcrumbs. If the subject has no other topic, the dialog says so.
 
-- One note, many notes, or **all** notes can be moved to another topic **in the same subject**.
-- The target list includes **"+ New topic…"**, so a topic can be split in one step.
+- A note can move only to a topic **in the same subject**.
+- **Titles stay unique.** If the target topic already has a note with the same title (ignoring case and spaces at either end, as in section 1), the move fails: "Topic “Glacier” already has a note named “Lifecycle”. Change this note’s title first, then move it." The note stays where it was.
+- A move is **not an edit**: "Last edited" stays the same, and the note keeps its place when sorted by time.
+- **Planned (not built yet):** moving many or **all** notes of a topic in one step, and a **"+ New topic…"** choice in the list, so a topic can be split in one step.
 - Moving across subjects is **not allowed**, because tags belong to a subject.
 - Tags are unchanged by a move.
 - A topic left empty after a move is left as it is. The user can delete it separately.

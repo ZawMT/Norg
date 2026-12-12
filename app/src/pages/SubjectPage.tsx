@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
+import { EditButton, EditDetailsForm } from '../components/EditDetailsForm'
 import { ListHeader } from '../components/ListHeader'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
-import { countSubjectContents, deleteSubject, getSubject } from '../data/subjects'
+import { countSubjectContents, deleteSubject, getSubject, updateSubject } from '../data/subjects'
 import { countUntaggedNotes, listTags } from '../data/tags'
 import { createTopic, listTopics } from '../data/topics'
 import { useDb } from '../db/DatabaseProvider'
@@ -35,6 +36,7 @@ export function SubjectPage() {
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [sort, chooseSort] = useSortState('topics')
 
   async function handleAddTopic(e: FormEvent) {
@@ -60,37 +62,55 @@ export function SubjectPage() {
     <div className="space-y-8">
       <div>
         <Breadcrumbs items={[{ label: 'Subjects', to: '/' }, { label: subject.title }]} />
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-2xl font-semibold">{subject.title}</h2>
-          <DeleteButton
-            title={`Delete subject “${subject.title}”?`}
-            describe={async () => {
-              const c = await countSubjectContents(db, subject.id)
-              const list = countList([
-                [c.topics, 'topic'],
-                [c.notes, 'note'],
-                [c.images, 'image'],
-              ])
-              return (
-                <>
-                  {list ? (
-                    <p>
-                      This also deletes everything in it: <strong>{list}</strong>, plus all its tags.
-                    </p>
-                  ) : (
-                    <p>This subject has no topics or notes. Its tags are deleted too.</p>
-                  )}
-                  <DeleteWarning />
-                </>
-              )
-            }}
-            onDelete={async () => {
-              await deleteSubject(db, user.id, subject.id)
-              navigate('/', { replace: true })
+        {editing ? (
+          <EditDetailsForm
+            initial={{ title: subject.title, description: subject.description ?? '' }}
+            withDescription
+            onCancel={() => setEditing(false)}
+            onSave={async (details) => {
+              await updateSubject(db, user.id, subject.id, details)
+              setEditing(false)
+              reload()
             }}
           />
-        </div>
-        {subject.description && <p className="mt-1 text-slate-600">{subject.description}</p>}
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-2xl font-semibold">{subject.title}</h2>
+              <div className="flex shrink-0 gap-2">
+                <EditButton onClick={() => setEditing(true)} />
+                <DeleteButton
+                  title={`Delete subject “${subject.title}”?`}
+                  describe={async () => {
+                    const c = await countSubjectContents(db, subject.id)
+                    const list = countList([
+                      [c.topics, 'topic'],
+                      [c.notes, 'note'],
+                      [c.images, 'image'],
+                    ])
+                    return (
+                      <>
+                        {list ? (
+                          <p>
+                            This also deletes everything in it: <strong>{list}</strong>, plus all its tags.
+                          </p>
+                        ) : (
+                          <p>This subject has no topics or notes. Its tags are deleted too.</p>
+                        )}
+                        <DeleteWarning />
+                      </>
+                    )
+                  }}
+                  onDelete={async () => {
+                    await deleteSubject(db, user.id, subject.id)
+                    navigate('/', { replace: true })
+                  }}
+                />
+              </div>
+            </div>
+            {subject.description && <p className="mt-1 text-slate-600">{subject.description}</p>}
+          </>
+        )}
       </div>
 
       <section className="space-y-3">
