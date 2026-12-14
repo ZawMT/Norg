@@ -40,7 +40,7 @@ export const extensions: Extensions = [
   Color,
   BackgroundColor,
   NoteImage,
-  // Tables: from pasted Markdown or web pages. No column resizing: widths follow the content.
+  // Tables: from the toolbar, pasted Markdown or web pages. No column resizing: widths follow the content.
   TableKit.configure({ table: { resizable: false } }),
 ]
 

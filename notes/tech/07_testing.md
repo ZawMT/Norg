@@ -48,6 +48,7 @@ Test files sit next to the code they test, named `*.test.ts`.
 | `src/lib/markdownPaste.test.ts` | Pasting Markdown: what counts as Markdown, conversion, text indented as a whole, tables, formatted pastes left alone, code-editor clipboards, nothing unsafe kept |
 | `src/lib/presets.test.ts` | Presets: every file in `app/presets/` is usable, broken files left out, adding several at once, adding again |
 | `src/lib/quotes.test.ts` | Qroulette: reading quote files, random pick, the app's own files |
+| `src/lib/tables.test.ts` | Tables in the editor: inserting by size, selected text kept, no table in a table, rows, columns and header row |
 | `src/lib/text.test.ts` | Counts in words, as shown in delete confirmations |
 | `src/db/migrate.test.ts` | A fresh database gets the full schema; migrations never run twice |
 | `src/data/notes.test.ts` | Users, notes, tags per subject, unused tags, study by tag, "general", ownership, deleted notes hidden everywhere |

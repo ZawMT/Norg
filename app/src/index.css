@@ -24,7 +24,7 @@ img.note-image {
   outline: 3px solid #0f172a;
 }
 
-/* Tables in notes (from pasted Markdown or web pages), in the editor and when shown.
+/* Tables in notes, in the editor and when shown.
    Wide tables scroll sideways instead of stretching the page on a phone. */
 .note-view table,
 .ProseMirror table {
@@ -47,6 +47,10 @@ img.note-image {
 .note-view :is(th, td) > p,
 .ProseMirror :is(th, td) > p {
   margin: 0;
+}
+/* Room to click and type in the empty cells of a new table. */
+.ProseMirror :is(th, td) {
+  min-width: 5rem;
 }
 /* Cells selected by dragging across them in the editor. */
 .ProseMirror .selectedCell {

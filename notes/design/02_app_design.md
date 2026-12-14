@@ -10,7 +10,7 @@ This document describes both what the app does **today** and what is **planned**
 |---|---|
 | 1. Structure, lists, sorting | **Built.** Planned: the visibility setting |
 | 2. Tags | **Built.** Planned: renaming and deleting tags |
-| 3. Note formatting, Markdown, tables, images | **Built.** Planned: toolbar buttons for tables |
+| 3. Note formatting, Markdown, tables, images | **Built** |
 | 4. Study mode | **Built** |
 | 5. Home page (activity streams) | **Planned (not built yet).** Today the home page is the subject list |
 | 6. Search | **Built:** the filter box on lists. **Planned:** quick and deep search |
@@ -111,10 +111,12 @@ There's no free colour picker. A small fixed set keeps notes consistent and read
 
 ### Tables
 
-Notes can contain **tables**, from pasted Markdown (`| a | b |` rows) or pasted from a web page. The first row is a header row. Cells have borders, and a wide table scrolls sideways on a phone instead of stretching the page.
+Notes can contain **tables**: made with the **Table** button in the toolbar, from pasted Markdown (`| a | b |` rows), or pasted from a web page. Cells have borders, and a wide table scrolls sideways on a phone instead of stretching the page.
 
 - Click a cell to edit its text. **Tab** moves to the next cell; Tab in the last cell adds a row.
-- **Planned (not built yet):** toolbar buttons to insert a table and to add or remove rows and columns. Today a table can only come from pasting.
+- **Table** opens a grid of squares to choose the size, up to 6 × 6 to start with. The first row is a header row and counts as one of the rows. If text is selected, the table goes after it.
+- While the cursor is in a table, a second row of buttons adds a row (above, below) or a column (left, right), deletes the row, the column or the whole table, and turns the header row on or off. No row can be added above a header row, and the last row or column can't be deleted (use **Delete table**).
+- A table can't be inserted inside another table.
 
 ### Images
 
