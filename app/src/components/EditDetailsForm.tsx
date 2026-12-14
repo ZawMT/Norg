@@ -60,10 +60,10 @@ export function EditDetailsForm({ initial, withDescription = false, onSave, onCa
       )}
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50" disabled={!title.trim() || saving}>
+        <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={!title.trim() || saving}>
           Save
         </button>
-        <button type="button" onClick={onCancel} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
+        <button type="button" onClick={onCancel} className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100">
           Cancel
         </button>
       </div>
@@ -74,7 +74,7 @@ export function EditDetailsForm({ initial, withDescription = false, onSave, onCa
 /** The "Edit" button shown next to "Delete" on subject and topic pages. Matches the note page's Edit link. */
 export function EditButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="shrink-0 rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
+    <button type="button" onClick={onClick} className="shrink-0 rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100">
       Edit
     </button>
   )

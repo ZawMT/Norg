@@ -38,7 +38,7 @@ export function NotePage() {
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-2xl font-semibold">{note.title}</h2>
           <div className="flex shrink-0 gap-2">
-            <Link to={`/notes/${note.id}/edit`} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
+            <Link to={`/notes/${note.id}/edit`} className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100">
               Edit
             </Link>
             <MoveNoteButton noteId={note.id} noteTitle={note.title} topicId={topic.id} subjectId={subject.id} onMoved={reload} />

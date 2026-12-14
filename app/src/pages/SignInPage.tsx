@@ -34,7 +34,7 @@ export function SignInPage({ onSignIn }: { onSignIn: (email: string) => Promise<
           onChange={(e) => setEmail(e.target.value)}
         />
         {error && <p className="text-sm text-red-700">{error}</p>}
-        <button type="submit" className="w-full rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50" disabled={busy || !email.trim()}>
+        <button type="submit" className="w-full rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={busy || !email.trim()}>
           Continue
         </button>
       </form>

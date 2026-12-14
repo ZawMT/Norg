@@ -3,9 +3,11 @@ import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-r
 import { HeaderMenu } from './components/HeaderMenu'
 import { LogoIcon } from './components/icons'
 import { DatabaseProvider } from './db/DatabaseProvider'
+import { AboutPage } from './pages/AboutPage'
 import { BackupPage } from './pages/BackupPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
 import { NotePage } from './pages/NotePage'
+import { QroulettePage } from './pages/QroulettePage'
 import { SubjectPage } from './pages/SubjectPage'
 import { SubjectsPage } from './pages/SubjectsPage'
 import { TagPage } from './pages/TagPage'
@@ -17,7 +19,7 @@ import { SessionProvider, useSession } from './session/SessionProvider'
 
 function Layout() {
   const { user, signOut, welcome, endWelcome } = useSession()
-  // Going anywhere from the menu leaves the welcome screen (it is only offered once).
+  // Going anywhere from the menu leaves the welcome screens.
   const location = useLocation()
   const firstLocation = useRef(location.key)
   useEffect(() => {
@@ -35,7 +37,7 @@ function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
-        {welcome ? <WelcomePage /> : <Outlet />}
+        {welcome === 'about' ? <AboutPage /> : welcome === 'presets' ? <WelcomePage /> : <Outlet />}
       </main>
     </div>
   )
@@ -57,6 +59,8 @@ export default function App() {
               <Route path="notes/:noteId/edit" element={<NoteEditorPage />} />
               <Route path="backup" element={<BackupPage />} />
               <Route path="presets" element={<PresetsPage />} />
+              <Route path="qroulette" element={<QroulettePage />} />
+              <Route path="about" element={<AboutPage />} />
               <Route path="versions" element={<VersionHistoryPage />} />
               <Route path="versions/:version" element={<VersionPage />} />
             </Route>

@@ -10,8 +10,8 @@ import { useDb } from '../db/DatabaseProvider'
 import { preview } from '../lib/text'
 import { useSession } from '../session/SessionProvider'
 
-export const primary = 'rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50'
-export const secondary = 'rounded border border-slate-300 px-4 py-2 hover:bg-slate-100 disabled:opacity-50'
+export const primary = 'rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700 disabled:opacity-50'
+export const secondary = 'rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100 disabled:opacity-50'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 

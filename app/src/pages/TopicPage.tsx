@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { DeleteButton, DeleteWarning } from '../components/DeleteButton'
@@ -9,6 +9,7 @@ import { TagChip } from '../components/TagChip'
 import { listNotesInTopic } from '../data/notes'
 import { countTopicContents, deleteTopic, getTopic, updateTopic } from '../data/topics'
 import { useDb } from '../db/DatabaseProvider'
+import { noteContains } from '../lib/filter'
 import { sortItems, useSortState } from '../lib/sort'
 import { countList, preview } from '../lib/text'
 import { useAsync } from '../lib/useAsync'
@@ -27,6 +28,8 @@ export function TopicPage() {
     if (!found) return null
     return { ...found, notes: await listNotesInTopic(db, topicId) }
   }, [db, user.id, topicId])
+  const [filter, setFilter] = useState('')
+  const shown = useMemo(() => (data?.notes ?? []).filter((n) => !filter || noteContains(n, filter)), [data, filter])
 
   if (error) return <ErrorMessage message={error} />
   if (data === undefined) return <Loading />
@@ -87,13 +90,15 @@ export function TopicPage() {
         )}
       </div>
 
-      <ListHeader title="Notes" sort={sort} onSort={chooseSort} newTo={`/topics/${topic.id}/notes/new`} />
+      <ListHeader title="Notes" sort={sort} onSort={chooseSort} onFilter={setFilter} newTo={`/topics/${topic.id}/notes/new`} />
 
       {notes.length === 0 ? (
         <p className="text-slate-500">No notes yet. Click “New” to write the first one.</p>
+      ) : shown.length === 0 ? (
+        <p className="text-slate-500">No notes match “{filter}”.</p>
       ) : (
         <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-          {sortItems(notes, sort).map((n) => (
+          {sortItems(shown, sort).map((n) => (
             <li key={n.id} className="space-y-1.5 p-4">
               <Link to={`/notes/${n.id}`} className="font-medium hover:underline">
                 {n.title}

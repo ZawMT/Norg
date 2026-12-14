@@ -3,7 +3,7 @@ import { useSession } from '../session/SessionProvider'
 import { PresetChooser } from './PresetsPage'
 
 /**
- * Shown once, right after a new profile is created: offers the presets so the user can start
+ * Shown once for a new profile, after the About page: offers the presets so the user can start
  * with some notes. Skipped automatically when there are no presets. Presets stay available
  * later from the menu.
  */

@@ -26,7 +26,7 @@ export function VersionPage() {
     <div className="space-y-5">
       <Breadcrumbs items={[{ label: 'Subjects', to: '/' }, { label: `Version ${version}` }]} />
       {found ? <VersionNotes version={found} heading="h2" /> : <p className="text-slate-700">There are no notes for version {version}.</p>}
-      <Link to="/versions" className="inline-block rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">
+      <Link to="/versions" className="inline-block rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
         View version history
       </Link>
     </div>

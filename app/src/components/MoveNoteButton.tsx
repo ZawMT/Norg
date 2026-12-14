@@ -37,7 +37,7 @@ export function MoveNoteButton({ noteId, noteTitle, topicId, subjectId, onMoved 
 
   return (
     <>
-      <button type="button" onClick={openDialog} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">
+      <button type="button" onClick={openDialog} className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100">
         Move
       </button>
       {open && (

@@ -30,7 +30,7 @@ export function DeleteButton({ title, describe, onDelete }: Props) {
       <button
         type="button"
         onClick={openDialog}
-        className="flex shrink-0 items-center gap-1.5 rounded border border-red-300 px-3 py-2 text-red-700 hover:bg-red-50"
+        className="flex shrink-0 items-center gap-1.5 rounded border border-red-300 px-3 py-1.75 text-sm text-red-700 hover:bg-red-50"
       >
         <TrashIcon />
         Delete

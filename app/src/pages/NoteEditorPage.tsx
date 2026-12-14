@@ -113,10 +113,10 @@ function NoteForm({
       {error && <p className="text-sm text-red-700">{error}</p>}
 
       <div className="flex gap-2">
-        <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50" disabled={saving || !title.trim()}>
+        <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={saving || !title.trim()}>
           {note ? 'Save' : 'Add note'}
         </button>
-        <button type="button" className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100" onClick={() => navigate(cancelTo)}>
+        <button type="button" className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100" onClick={() => navigate(cancelTo)}>
           Cancel
         </button>
       </div>

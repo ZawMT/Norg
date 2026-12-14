@@ -47,9 +47,11 @@ Test files sit next to the code they test, named `*.test.ts`.
 | `src/lib/versions.test.ts` | Version files: naming, newest first comparing numbers (10.0.0 after 9.0.0), the app's own files |
 | `src/lib/markdownPaste.test.ts` | Pasting Markdown: what counts as Markdown, conversion, text indented as a whole, tables, formatted pastes left alone, code-editor clipboards, nothing unsafe kept |
 | `src/lib/presets.test.ts` | Presets: every file in `app/presets/` is usable, broken files left out, adding several at once, adding again |
+| `src/lib/quotes.test.ts` | Qroulette: reading quote files, random pick, the app's own files |
 | `src/lib/text.test.ts` | Counts in words, as shown in delete confirmations |
 | `src/db/migrate.test.ts` | A fresh database gets the full schema; migrations never run twice |
 | `src/data/notes.test.ts` | Users, notes, tags per subject, unused tags, study by tag, "general", ownership, deleted notes hidden everywhere |
+| `src/data/filter.test.ts` | The filter box: matching by own text or anything inside, formatting ignored, deleted items and other profiles left out |
 | `src/data/delete.test.ts` | Deleting subjects, topics and notes: counts, everything under them hidden, shared batch ids, earlier deletes keep their own batch, ownership |
 | `src/backup/format.test.ts` | Reading backup files: valid, damaged, newer version, base64 images |
 | `src/backup/backup.test.ts` | Back up and restore end to end: overwrite, skip, one by one, images, other profiles, matching by title, failed restore changes nothing |

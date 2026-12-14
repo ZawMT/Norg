@@ -6,6 +6,7 @@ import { EditButton, EditDetailsForm } from '../components/EditDetailsForm'
 import { ListHeader } from '../components/ListHeader'
 import { ErrorMessage, Loading, NotFound } from '../components/Status'
 import { TagChip } from '../components/TagChip'
+import { filterTopics } from '../data/filter'
 import { countSubjectContents, deleteSubject, getSubject, updateSubject } from '../data/subjects'
 import { countUntaggedNotes, listTags } from '../data/tags'
 import { createTopic, listTopics } from '../data/topics'
@@ -38,6 +39,12 @@ export function SubjectPage() {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const [sort, chooseSort] = useSortState('topics')
+  const [filter, setFilter] = useState('')
+  // Runs again when the list changes, so an added topic is checked too.
+  const { data: matches, error: filterError } = useAsync(
+    async () => (filter ? { filter, ids: await filterTopics(db, subjectId, filter) } : null),
+    [db, subjectId, filter, data],
+  )
 
   async function handleAddTopic(e: FormEvent) {
     e.preventDefault()
@@ -57,6 +64,8 @@ export function SubjectPage() {
   if (data === null) return <NotFound what="subject" />
 
   const { subject, topics, tags, untagged } = data
+  const filtering = filter !== '' && !filterError && matches?.filter !== filter
+  const shown = filter && matches ? topics.filter((t) => matches.ids.has(t.id)) : topics
 
   return (
     <div className="space-y-8">
@@ -114,7 +123,7 @@ export function SubjectPage() {
       </div>
 
       <section className="space-y-3">
-        <ListHeader title="Topics" sort={sort} onSort={chooseSort} adding={adding} onNew={() => setAdding((a) => !a)} />
+        <ListHeader title="Topics" sort={sort} onSort={chooseSort} onFilter={setFilter} filtering={filtering} adding={adding} onNew={() => setAdding((a) => !a)} />
         {adding && (
           <form onSubmit={handleAddTopic} className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
             <input
@@ -126,7 +135,7 @@ export function SubjectPage() {
             />
             {formError && <p className="text-sm text-red-700">{formError}</p>}
             <div className="flex gap-2">
-              <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50" disabled={!title.trim()}>
+              <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={!title.trim()}>
                 Add topic
               </button>
               <button
@@ -136,18 +145,22 @@ export function SubjectPage() {
                   setTitle('')
                   setFormError(null)
                 }}
-                className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100"
+                className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100"
               >
                 Cancel
               </button>
             </div>
           </form>
         )}
-        {topics.length === 0 ? (
+        {filterError ? (
+          <ErrorMessage message={filterError} />
+        ) : topics.length === 0 ? (
           <p className="text-slate-500">No topics yet. Click “New” to add the first one, e.g. “S3”.</p>
+        ) : shown.length === 0 ? (
+          <p className="text-slate-500">No topics match “{filter}”.</p>
         ) : (
           <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-            {sortItems(topics, sort).map((t) => (
+            {sortItems(shown, sort).map((t) => (
               <li key={t.id}>
                 <Link to={`/topics/${t.id}`} className="flex items-center justify-between p-4 hover:bg-slate-50">
                   <span className="font-medium">{t.title}</span>

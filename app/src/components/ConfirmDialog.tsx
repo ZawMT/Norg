@@ -70,14 +70,14 @@ export function ConfirmDialog({
         <div className="space-y-2 text-sm text-slate-700">{children}</div>
         {error && <p className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" autoFocus onClick={onClose} disabled={busy} className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100 disabled:opacity-50">
+          <button type="button" autoFocus onClick={onClose} disabled={busy} className="rounded border border-slate-300 px-4 py-1.75 text-sm hover:bg-slate-100 disabled:opacity-50">
             Cancel
           </button>
           <button
             type="button"
             onClick={confirm}
             disabled={busy || confirmDisabled}
-            className={`rounded px-4 py-2 text-white disabled:opacity-50 ${tone === 'danger' ? 'bg-red-700 hover:bg-red-800' : 'bg-slate-900 hover:bg-slate-700'}`}
+            className={`rounded px-4 py-2 text-sm text-white disabled:opacity-50 ${tone === 'danger' ? 'bg-red-700 hover:bg-red-800' : 'bg-slate-900 hover:bg-slate-700'}`}
           >
             {busy ? busyLabel : confirmLabel}
           </button>

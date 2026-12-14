@@ -13,13 +13,14 @@ This document describes both what the app does **today** and what is **planned**
 | 3. Note formatting, Markdown, tables, images | **Built.** Planned: toolbar buttons for tables |
 | 4. Study mode | **Built** |
 | 5. Home page (activity streams) | **Planned (not built yet).** Today the home page is the subject list |
-| 6. Search | **Planned (not built yet)** |
+| 6. Search | **Built:** the filter box on lists. **Planned:** quick and deep search |
 | 7. Sign-in | **Built:** local sign-in by email. **Planned:** username profiles instead of email; the hosted version's sign-in |
 | 8. Sharing, Follow / Ignore | **Planned (not built yet).** Needs the hosted version |
 | 9. Moving notes | **Built** for one note at a time. Planned: moving many notes, and "+ New topic…" |
 | 10. Deleting and Trash | **Built:** deleting, with confirmation. **Planned:** Trash and restoring from it |
 | 11. Back up and restore | **Built.** Saving backups on Android is not yet tried on a device |
 | 12. Presets | **Built** |
+| 13. Qroulette | **Built** |
 
 ## 1. Structure
 
@@ -162,7 +163,23 @@ Two streams, showing the latest **3** entries each, with a "See all" link:
 
 ## 6. Search
 
-**Planned (not built yet).** There is no search in the app today.
+### Filter box (built)
+
+Every list has a **Filter ...** box to the left of **New**. The list is filtered one second after the last key, or at once on Enter or when the box is emptied. The box is grey from the first key until the filtered list is shown, then white again.
+
+| List | An item is shown if the text is in |
+|---|---|
+| Subjects | Its title or description, or any topic or note inside it |
+| Topics | Its title, or any note inside it |
+| Notes | Its title or body |
+
+- Upper/lower case doesn't matter. The text is matched as one piece, so `s3 cost` finds "S3 costs" but not "cost of S3".
+- Note bodies are matched as read, without their formatting. Tags are not matched.
+- The filter is not remembered after leaving the page.
+
+### Quick and deep search
+
+**Planned (not built yet).**
 
 | Mode | Searches |
 |---|---|
@@ -181,6 +198,7 @@ Search covers the user's own subjects and other users' public subjects. Ignored 
   - **Existing email:** signs in as that user. Nothing is created.
 - Emails are trimmed and compared **case-insensitively** (stored lowercase).
 - The display name defaults to the part before the `@`.
+- **About page first:** after typing an email, the user sees the About page (its text is in `app/texts/about.md`). **Let's go** at the end leads to the subject list; for a new profile, the presets are offered in between (section 12). It is shown at every sign-in, but not after a reload or restart while still signed in. It can be opened any time from ☰ › **About**.
 - The user stays signed in after reloads and restarts until they choose **Sign out**.
 - Several people can use one device. Each sees only their own subjects.
 
@@ -330,10 +348,22 @@ Details:
 
 Presets are ready-made subjects with notes (for example an exam syllabus, or a language's basics), so a new user has something to start from or learn with.
 
-- **New profile:** right after a new profile is created, the app shows **"Welcome to Norg"** with the list of presets, each with a checkbox, its description and its number of topics and notes. **Add selected** adds the ticked ones; **Skip, start empty** goes to the empty subject list. The offer is shown only once. It is skipped automatically if the app has no presets, and going anywhere from the menu leaves it.
+- **New profile:** after a new profile is created and the user clicks **Let's go** on the About page, the app shows **"Welcome to Norg"** with the list of presets, each with a checkbox, its description and its number of topics and notes. **Add selected** adds the ticked ones; **Skip, start empty** goes to the empty subject list. The offer is shown only once. It is skipped automatically if the app has no presets, and going anywhere from the menu leaves it.
 - **Later:** **Presets** in the header menu (☰) shows the same list at any time.
 - **Adding a preset is a normal restore** (section 11): new subjects, topics and notes are added; ones with the same id or title are merged; a note that differs from the user's is a conflict, with the same choices (Overwrite all, Skip all, Decide one by one). Nothing is deleted. Adding the same preset again changes nothing unless the preset or the user's notes changed.
 - Several ticked presets are added together, in one step.
 - Presets are bundled with the app, so they work offline. They are loaded only when the list opens.
 
 How preset files are made: see [../tech/09_presets.md](../tech/09_presets.md).
+
+## 13. Qroulette
+
+A roulette for quotes: **Qroulette** in the header menu (☰) shows a random quote in a panel with a random (always light) background colour. Choosing it again gives a new random pick, which can be the same quote. **Go back home** leads to the subject list. The app doesn't explain the name.
+
+Each quote is one `.md` file in `app/texts/quotes/`, as plain text in up to three parts with an empty line between them:
+
+1. The quote. It can have several lines, for example the original and its translation.
+2. The source, shown in bold.
+3. The author or other source info (optional), shown smaller and in italics.
+
+New files are picked up when the app is built.

@@ -10,11 +10,17 @@ import { SignInPage } from '../pages/SignInPage'
 
 const SESSION_KEY = 'norg.session.userId'
 
+/** The screens shown after typing an email: About every time, then presets for a new profile. */
+type WelcomeStep = 'about' | 'presets'
+
 interface Session {
   user: User
   signOut: () => void
-  /** True right after a new profile was created here: the app then offers presets once. */
-  welcome: boolean
+  /** The welcome screen to show instead of the current page, or null. Not shown after a reload. */
+  welcome: WelcomeStep | null
+  /** True if a new profile was just created: presets are then offered once, after About. */
+  isNewProfile: boolean
+  showPresets: () => void
   endWelcome: () => void
 }
 
@@ -23,7 +29,8 @@ const SessionContext = createContext<Session | null>(null)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const db = useDb()
   const [user, setUser] = useState<User | null>(null)
-  const [welcome, setWelcome] = useState(false)
+  const [welcome, setWelcome] = useState<WelcomeStep | null>(null)
+  const [isNewProfile, setIsNewProfile] = useState(false)
   const [restoring, setRestoring] = useState(() => localStorage.getItem(SESSION_KEY) !== null)
 
   useEffect(() => {
@@ -41,7 +48,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (email: string) => {
       const { user: signedIn, created } = await signInWithEmail(db, email)
       localStorage.setItem(SESSION_KEY, signedIn.id)
-      setWelcome(created)
+      setIsNewProfile(created)
+      setWelcome('about')
       setUser(signedIn)
     },
     [db],
@@ -49,15 +57,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     localStorage.removeItem(SESSION_KEY)
-    setWelcome(false)
+    setWelcome(null)
+    setIsNewProfile(false)
     setUser(null)
   }, [])
-  const endWelcome = useCallback(() => setWelcome(false), [])
+  const showPresets = useCallback(() => setWelcome('presets'), [])
+  const endWelcome = useCallback(() => {
+    setWelcome(null)
+    setIsNewProfile(false)
+  }, [])
 
   if (restoring) return <div className="p-6 text-slate-500">Opening your notes…</div>
   if (!user) return <SignInPage onSignIn={signIn} />
 
-  return <SessionContext value={{ user, signOut, welcome, endWelcome }}>{children}</SessionContext>
+  return <SessionContext value={{ user, signOut, welcome, isNewProfile, showPresets, endWelcome }}>{children}</SessionContext>
 }
 
 // oxlint-disable-next-line react/only-export-components
