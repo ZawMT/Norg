@@ -17,3 +17,7 @@ npm run dev
 ```
 
 See [Technical notes](notes/tech/01_stack.md#common-commands-run-in-app) for the other commands, including the Android build.
+
+## License
+
+Free for any use, at your own risk and with no warranty: see the [MIT License](LICENSE.md).

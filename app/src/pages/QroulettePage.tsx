@@ -1,7 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
-import { pickRandom, QUOTES } from '../lib/quotes'
+import { pickIndex, QUOTES } from '../lib/quotes'
+
+/** The last quote's number, so the next one is different. Kept until the tab or app is closed. */
+const LAST_QUOTE_KEY = 'norg.qroulette.last'
+
+function lastIndex(): number | null {
+  const saved = sessionStorage.getItem(LAST_QUOTE_KEY)
+  return saved === null ? null : Number(saved)
+}
 
 /** A random quote on a random background colour. The quotes are in app/texts/quotes/. */
 export function QroulettePage() {
@@ -19,7 +27,9 @@ export function QroulettePage() {
 }
 
 function QuotePanel() {
-  const [quote] = useState(() => pickRandom(QUOTES))
+  const [index] = useState(() => pickIndex(QUOTES.length, lastIndex()))
+  useEffect(() => sessionStorage.setItem(LAST_QUOTE_KEY, String(index)), [index])
+  const quote = QUOTES[index]
   // Any hue, but always light, so the dark text stays readable.
   const [backgroundColor] = useState(() => `hsl(${Math.floor(Math.random() * 360)} 75% 88%)`)
 

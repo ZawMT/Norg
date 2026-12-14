@@ -200,7 +200,7 @@ Search covers the user's own subjects and other users' public subjects. Ignored 
   - **Existing email:** signs in as that user. Nothing is created.
 - Emails are trimmed and compared **case-insensitively** (stored lowercase).
 - The display name defaults to the part before the `@`.
-- **About page first:** after typing an email, the user sees the About page (its text is in `app/texts/about.md`). **Let's go** at the end leads to the subject list; for a new profile, the presets are offered in between (section 12). It is shown at every sign-in, but not after a reload or restart while still signed in. It can be opened any time from ☰ › **About**.
+- **About page first:** after typing an email, the user sees the About page (its text is in `app/texts/about.md`). It starts with a list of its topics, made from the `##` headings; clicking one jumps to that section. **Let's go** at the end leads to the subject list; for a new profile, the presets are offered in between (section 12). It is shown at every sign-in, but not after a reload or restart while still signed in. It can be opened any time from ☰ › **About**.
 - The user stays signed in after reloads and restarts until they choose **Sign out**.
 - Several people can use one device. Each sees only their own subjects.
 
@@ -360,7 +360,7 @@ How preset files are made: see [../tech/09_presets.md](../tech/09_presets.md).
 
 ## 13. Qroulette
 
-A roulette for quotes: **Qroulette** in the header menu (☰) shows a random quote in a panel with a random (always light) background colour. Choosing it again gives a new random pick, which can be the same quote. **Go back home** leads to the subject list. The app doesn't explain the name.
+A roulette for quotes: **Qroulette** in the header menu (☰) shows a random quote in a panel with a random (always light) background colour. Choosing it again gives another random quote, never the same one twice in a row. The last quote is remembered only until the tab or app is closed. **Go back home** leads to the subject list. The app doesn't explain the name.
 
 Each quote is one `.md` file in `app/texts/quotes/`, as plain text in up to three parts with an empty line between them:
 
