@@ -22,10 +22,7 @@ export function SignInPage({ onSignIn }: { onSignIn: (email: string) => Promise<
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6">
         <div>
           <h1 className="text-2xl font-semibold">Norg</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Sign in with your email. Norg (The note organiser) is a web-hosted local-data app. A new email creates a new profile and
-            datastore on this device.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">Sign in with your email. A new email creates a new profile and datastore on this device.</p>
         </div>
         <input
           type="email"
@@ -40,6 +37,11 @@ export function SignInPage({ onSignIn }: { onSignIn: (email: string) => Promise<
         <button type="submit" className="w-full rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={busy || !email.trim()}>
           Continue
         </button>
+        <p className="text-xs text-slate-500">
+          Norg, the note organiser, runs in your browser and keeps your notes on this device. Your email is only used to find your
+          notes again on this device. There is no tracking and it is never sent anywhere, so any address will do, even a made-up one.
+          Just use the same one next time.
+        </p>
       </form>
     </div>
   )
