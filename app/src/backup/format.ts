@@ -5,7 +5,7 @@
  * - Nested (subject → topic → note), so the file is easy to read.
  * - Image bytes are base64 text. That makes the file about a third bigger than the images,
  *   but keeps it a single plain file with no extra library.
- * - Trash is not included. Only what the user currently sees is backed up.
+ * - The Bin is not included. Only what the user currently sees is backed up.
  */
 import { normalizeTag } from '../lib/tags'
 

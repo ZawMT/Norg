@@ -40,7 +40,10 @@ export function AboutPage() {
     <div className="space-y-5">
       {!welcome && <Breadcrumbs items={[{ label: 'Subjects', to: '/' }, { label: 'About' }]} />}
       <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-2xl font-semibold">About Norg</h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-2xl font-semibold">About Norg</h2>
+          <LetsGoButton onClick={letsGo} />
+        </div>
         {/* Safe: the text is one of the app's own source files, not from users. */}
         <div className={PROSE_CLASSES}>
           <div dangerouslySetInnerHTML={{ __html: introHtml }} />
@@ -67,10 +70,18 @@ export function AboutPage() {
             />
           ))}
         </div>
+        <div className="pt-2">
+          <LetsGoButton onClick={letsGo} />
+        </div>
       </section>
-      <button type="button" onClick={letsGo} className="rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
-        Let’s go
-      </button>
     </div>
+  )
+}
+
+function LetsGoButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="shrink-0 rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
+      Let’s go
+    </button>
   )
 }

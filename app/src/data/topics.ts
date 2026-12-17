@@ -103,7 +103,7 @@ export async function countTopicContents(db: Db, topicId: string): Promise<{ not
 }
 
 /**
- * Deletes a topic with every note in it and their images (soft delete, so Trash can restore them).
+ * Deletes a topic with every note in it and their images (soft delete, so the Bin can restore them).
  * All share one batch id. Notes deleted earlier keep their own batch, so restoring the topic
  * won't bring them back (design 02, section 10).
  */

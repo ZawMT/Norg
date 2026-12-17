@@ -3,7 +3,7 @@
  *
  * - Primary keys are UUIDs, so records created offline on different devices never clash when synced.
  * - Soft delete: `deleted_at` + `delete_batch_id`. Rows deleted together share a batch id,
- *   so Trash can restore exactly what was deleted together.
+ *   so the Bin can restore exactly what was deleted together.
  * - Topics, notes and tags are owned through their subject.
  * - Follow/Ignore of other users' public subjects lives on the server only, not in this schema.
  */

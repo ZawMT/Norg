@@ -63,6 +63,9 @@ export function HeaderMenu({ account, onSignOut }: Props) {
           <Link role="menuitem" to="/backup" className={item} onClick={() => setOpen(false)}>
             Back up and restore
           </Link>
+          <Link role="menuitem" to="/bin" className={item} onClick={() => setOpen(false)}>
+            Bin
+          </Link>
           <Link role="menuitem" to="/qroulette" className={item} onClick={() => setOpen(false)}>
             Qroulette
           </Link>

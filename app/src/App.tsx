@@ -5,6 +5,7 @@ import { LogoIcon } from './components/icons'
 import { DatabaseProvider } from './db/DatabaseProvider'
 import { AboutPage } from './pages/AboutPage'
 import { BackupPage } from './pages/BackupPage'
+import { BinPage } from './pages/BinPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
 import { NotePage } from './pages/NotePage'
 import { QroulettePage } from './pages/QroulettePage'
@@ -58,6 +59,7 @@ export default function App() {
               <Route path="notes/:noteId" element={<NotePage />} />
               <Route path="notes/:noteId/edit" element={<NoteEditorPage />} />
               <Route path="backup" element={<BackupPage />} />
+              <Route path="bin" element={<BinPage />} />
               <Route path="presets" element={<PresetsPage />} />
               <Route path="qroulette" element={<QroulettePage />} />
               <Route path="about" element={<AboutPage />} />

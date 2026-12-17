@@ -151,8 +151,10 @@ export async function updateNote(db: Db, note: Note, subjectId: string, input: N
 }
 
 /**
- * Moves a note to another topic in the same subject (design 02, section 9).
- * Not an edit: "last edited" stays, so a move never shows in the feeds. Tags and images stay with the note.
+ * Moves a note to another topic, in the same subject or another one of the user's (design 02, section 9).
+ * Not an edit: "last edited" stays, so a move never shows in the feeds. Images go with the note.
+ * Into another subject, tags follow by name: the target subject's tags of the same names are used,
+ * or created. The old subject keeps its tags.
  * Refused if the target topic already has a note with the same title: rename the note first.
  */
 export async function moveNote(db: Db, ownerId: string, noteId: string, targetTopicId: string): Promise<void> {
@@ -161,7 +163,6 @@ export async function moveNote(db: Db, ownerId: string, noteId: string, targetTo
   if (found.topic.id === targetTopicId) throw new Error('The note is already in this topic.')
   const target = await getTopic(db, ownerId, targetTopicId)
   if (!target) throw new Error('That topic doesn’t exist, or isn’t yours.')
-  if (target.subject.id !== found.subject.id) throw new Error('A note can only move to a topic in the same subject.')
 
   const taken = (await noteTitles(db, targetTopicId)).find((n) => sameTitle(n.title, found.note.title))
   if (taken) {
@@ -169,7 +170,15 @@ export async function moveNote(db: Db, ownerId: string, noteId: string, targetTo
       `Topic “${target.topic.title}” already has a note named “${taken.title}”. Change this note’s title first, then move it.`,
     )
   }
-  await db.update(notes).set({ topicId: targetTopicId }).where(eq(notes.id, noteId))
+  if (target.subject.id === found.subject.id) {
+    await db.update(notes).set({ topicId: targetTopicId }).where(eq(notes.id, noteId))
+    return
+  }
+  await db.transaction(async (tx) => {
+    await tx.update(notes).set({ topicId: targetTopicId }).where(eq(notes.id, noteId))
+    await setNoteTags(tx, noteId, target.subject.id, found.note.tags)
+    await tx.update(images).set({ subjectId: target.subject.id }).where(eq(images.noteId, noteId))
+  })
 }
 
 /** What deleting a note takes with it, for the confirmation. */
@@ -183,7 +192,7 @@ export async function countNoteContents(db: Db, noteId: string): Promise<{ image
 }
 
 /**
- * Deletes a note and its images (soft delete, so Trash can restore them).
+ * Deletes a note and its images (soft delete, so the Bin can restore them).
  * They share one batch id. Image files are kept until the item is removed for good.
  */
 export async function deleteNote(db: Db, ownerId: string, noteId: string): Promise<void> {

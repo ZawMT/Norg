@@ -14,7 +14,7 @@
  * A matched note that differs is a conflict: the user chooses to overwrite it or skip it.
  *
  * New records keep their ids from the backup, unless that id is already used on this
- * device (for example by another profile, or by something in Trash): then they get a new one.
+ * device (for example by another profile, or by something in the Bin): then they get a new one.
  */
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import type { Db, Queryable } from '../db'

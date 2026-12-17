@@ -48,8 +48,8 @@ export function DeleteButton({ title, describe, onDelete }: Props) {
 export function DeleteWarning({ single = false }: { single?: boolean }) {
   return (
     <p>
-      {single ? 'It' : 'They'} will no longer appear anywhere, including tag views and backups. If you might need{' '}
-      {single ? 'it' : 'them'} again, <strong>make a backup first</strong>.
+      {single ? 'It' : 'They'} will no longer appear anywhere, including tag views and backups. You can restore{' '}
+      {single ? 'it' : 'them'} from the <strong>Bin</strong>, in the menu.
     </p>
   )
 }

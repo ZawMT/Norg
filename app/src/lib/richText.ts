@@ -8,7 +8,7 @@
  */
 import { generateHTML, generateJSON, generateText, type Extensions, type JSONContent } from '@tiptap/core'
 import { TableKit } from '@tiptap/extension-table'
-import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
+import { BackgroundColor, Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { NoteImage } from './noteImage'
 
@@ -34,11 +34,52 @@ export const BACKGROUND_COLORS: PaletteColor[] = [
   { name: 'Blue', value: '#93c5fd' },
 ]
 
+export interface FontChoice {
+  name: string
+  /** CSS value. `null` means the default (no style stored). */
+  value: string | null
+}
+
+/**
+ * Font families, not named fonts: each one uses the device's own font of that kind,
+ * so a note looks right on every device (browsers can't list the installed fonts).
+ */
+export const FONT_FAMILIES: FontChoice[] = [
+  { name: 'Default', value: null },
+  { name: 'Sans-serif', value: 'ui-sans-serif, system-ui, sans-serif' },
+  { name: 'Serif', value: 'ui-serif, Georgia, serif' },
+  { name: 'Monospace', value: 'ui-monospace, Menlo, Consolas, monospace' },
+  { name: 'Rounded', value: 'ui-rounded, "Arial Rounded MT Bold", sans-serif' },
+  { name: 'Handwriting', value: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive' },
+]
+
+/** Named sizes, relative to the surrounding text so they also work inside headings. */
+export const FONT_SIZES: FontChoice[] = [
+  { name: 'Small', value: '0.875em' },
+  { name: 'Normal', value: null },
+  { name: 'Large', value: '1.25em' },
+  { name: 'Extra large', value: '1.5em' },
+]
+
+/** Browsers may re-quote or re-space CSS values: compare them in one form. */
+function normalizeCss(value: string): string {
+  return value.replace(/["']/g, '').replace(/\s*,\s*/g, ',').trim().toLowerCase()
+}
+
+/** The choice matching a stored CSS value; the default choice when there is none or it's unknown. */
+export function findChoice(choices: FontChoice[], value: string | null | undefined): FontChoice {
+  const wanted = value ? normalizeCss(value) : null
+  const match = choices.find((c) => (c.value ? normalizeCss(c.value) : null) === wanted)
+  return match ?? choices.find((c) => c.value === null)!
+}
+
 export const extensions: Extensions = [
   StarterKit.configure({ link: { openOnClick: false } }),
   TextStyle,
   Color,
   BackgroundColor,
+  FontFamily,
+  FontSize,
   NoteImage,
   // Tables: from the toolbar, pasted Markdown or web pages. No column resizing: widths follow the content.
   TableKit.configure({ table: { resizable: false } }),
@@ -54,23 +95,25 @@ export function toRgb(color: string): string {
 const allowedText = new Set(TEXT_COLORS.map((c) => toRgb(c.value)))
 const allowedBackground = new Set(BACKGROUND_COLORS.map((c) => toRgb(c.value)))
 
-/** Drops colours that aren't in the palette (e.g. from imported or old content). */
-function keepPaletteColors(node: JSONContent): JSONContent {
+/** Drops colours, fonts and sizes that aren't on the lists (e.g. from imported or old content). */
+function keepAllowedStyles(node: JSONContent): JSONContent {
   const marks = node.marks?.map((mark) => {
     if (mark.type !== 'textStyle' || !mark.attrs) return mark
     const attrs = { ...mark.attrs }
     if (attrs.color && !allowedText.has(toRgb(attrs.color))) attrs.color = null
     if (attrs.backgroundColor && !allowedBackground.has(toRgb(attrs.backgroundColor))) attrs.backgroundColor = null
+    attrs.fontFamily = findChoice(FONT_FAMILIES, attrs.fontFamily).value
+    attrs.fontSize = findChoice(FONT_SIZES, attrs.fontSize).value
     return { ...mark, attrs }
   })
-  return { ...node, marks, content: node.content?.map(keepPaletteColors) }
+  return { ...node, marks, content: node.content?.map(keepAllowedStyles) }
 }
 
 function toDoc(html: string): JSONContent {
-  return keepPaletteColors(generateJSON(html, extensions) as JSONContent)
+  return keepAllowedStyles(generateJSON(html, extensions) as JSONContent)
 }
 
-/** Safe HTML for display: only what the editor supports, and only palette colours. */
+/** Safe HTML for display: only what the editor supports, and only palette colours, listed fonts and sizes. */
 export function renderNoteHtml(html: string): string {
   return generateHTML(toDoc(html), extensions)
 }
@@ -82,7 +125,7 @@ export function noteText(html: string): string {
 
 /**
  * Pasted content keeps its structure (bold, lists, links…) but loses inline styles,
- * so colours from other apps never leak in. Colours come from the palette only.
+ * so colours, fonts and sizes from other apps never leak in. They come from the lists only.
  */
 export function stripPastedStyles(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html')

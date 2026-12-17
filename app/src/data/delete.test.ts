@@ -64,7 +64,7 @@ describe('deleting a note', () => {
     expect(image.batch).toBe(note.batch)
   })
 
-  it('keeps the rows and image files, so Trash can restore them', async () => {
+  it('keeps the rows and image files, so the Bin can restore them', async () => {
     await deleteNote(db, user.id, lifecycleId)
     expect(await db.select().from(notes).where(eq(notes.id, lifecycleId)).get()).toBeDefined()
     expect(await getImageBlob(imageId)).toBeDefined()

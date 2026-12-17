@@ -1,10 +1,12 @@
 /** Moving a note to another topic (design 02, section 9). */
+import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Db } from '../db'
-import type { Note, Subject, Topic, User } from '../db/schema'
+import { images, type Note, type Subject, type Topic, type User } from '../db/schema'
 import { imageTag, makeImage, makeNote, makeSubject, makeTopic, makeUser } from '../test/fixtures'
 import { createTestDb } from '../test/testDb'
 import { deleteNote, getNote, listNotesByTag, listNotesInTopic, moveNote } from './notes'
+import { listTags } from './tags'
 import { deleteTopic, listTopics } from './topics'
 
 let db: Db
@@ -66,10 +68,42 @@ describe('moving a note', () => {
     expect((await getNote(db, user.id, lifecycle.id))!.topic.id).toBe(glacier.id)
   })
 
-  it('refuses another subject’s topic', async () => {
+  it('moves it into another subject, where its tags follow by name and its images go too', async () => {
     const azure = await makeSubject(db, user, 'Azure')
     const blob = await makeTopic(db, azure, 'Blob')
-    await expect(moveNote(db, user.id, lifecycle.id, blob.id)).rejects.toThrow('same subject')
+    const tiers = await makeNote(db, user, blob, { title: 'Tiers', tags: ['cost'] })
+    const withTags = await makeNote(db, user, s3, { title: 'Classes', tags: ['cost', 'storage'] })
+
+    await moveNote(db, user.id, withTags.id, blob.id)
+    const moved = (await getNote(db, user.id, withTags.id))!
+    expect(moved.subject.id).toBe(azure.id)
+    expect(moved.note.tags).toEqual(['cost', 'storage'])
+    expect(moved.note.updatedAt.getTime()).toBe(withTags.updatedAt.getTime())
+    // The existing "cost" tag of Azure is used, and "storage" is created there.
+    expect((await listTags(db, azure.id)).map((t) => `${t.name}:${t.noteCount}`)).toEqual(['cost:2', 'storage:1'])
+    expect((await listNotesByTag(db, azure.id, 'cost')).flatMap((g) => g.notes.map((n) => n.id)).sort()).toEqual(
+      [tiers.id, withTags.id].sort(),
+    )
+    // The old subject keeps its tags, with lower counts.
+    expect((await listTags(db, aws.id)).map((t) => `${t.name}:${t.noteCount}`)).toEqual(['cost:1', 'storage:0'])
+
+    await moveNote(db, user.id, lifecycle.id, blob.id)
+    const imageRows = await db.select().from(images).where(eq(images.noteId, lifecycle.id)).all()
+    expect(imageRows.map((i) => i.subjectId)).toEqual([azure.id])
+  })
+
+  it('checks titles in a topic of another subject too', async () => {
+    const azure = await makeSubject(db, user, 'Azure')
+    const blob = await makeTopic(db, azure, 'Blob')
+    await makeNote(db, user, blob, { title: 'lifecycle' })
+    await expect(moveNote(db, user.id, lifecycle.id, blob.id)).rejects.toThrow('already has a note named')
+    expect((await getNote(db, user.id, lifecycle.id))!.subject.id).toBe(aws.id)
+  })
+
+  it('refuses another user’s topic', async () => {
+    const other = await makeUser(db, 'someone@example.com')
+    const theirs = await makeTopic(db, await makeSubject(db, other, 'Theirs'), 'T')
+    await expect(moveNote(db, user.id, lifecycle.id, theirs.id)).rejects.toThrow('That topic doesn’t exist')
   })
 
   it('refuses the same topic, a deleted topic, and someone else’s note', async () => {

@@ -16,8 +16,8 @@ This document describes both what the app does **today** and what is **planned**
 | 6. Search | **Built:** the filter box on lists. **Planned:** quick and deep search |
 | 7. Sign-in | **Built:** local sign-in by email. **Planned:** username profiles instead of email; the hosted version's sign-in |
 | 8. Sharing, Follow / Ignore | **Planned (not built yet).** Needs the hosted version |
-| 9. Moving notes | **Built** for one note at a time. Planned: moving many notes, and "+ New topic…" |
-| 10. Deleting and Trash | **Built:** deleting, with confirmation. **Planned:** Trash and restoring from it |
+| 9. Moving notes | **Built** for one note at a time, also into another subject. Planned: moving many notes, and "+ New topic…" |
+| 10. Deleting and Bin | **Built:** deleting, with confirmation; the Bin, with restore and delete permanently. **Planned:** removing items after 30 days |
 | 11. Back up and restore | **Built.** Saving backups on Android is not yet tried on a device |
 | 12. Presets | **Built** |
 | 13. Qroulette | **Built** |
@@ -81,6 +81,8 @@ The note body uses a **rich-text editor**: formatting shows directly while typin
 | Toolbar | |
 |---|---|
 | **B** / *I* / U | Bold, italic, underline |
+| Font | Default, sans-serif, serif, monospace, rounded, handwriting |
+| Size | Small, normal, large, extra large |
 | H, bullet list, numbered list | Structure |
 | Text colour | Black, red, orange, dark green, dark blue, or default |
 | Highlight | Grey, light red, light orange, lime green, blue, or none |
@@ -96,9 +98,13 @@ The note body uses a **rich-text editor**: formatting shows directly while typin
 | Green | `#166534` | `#bef264` |
 | Blue | `#1e3a8a` | `#93c5fd` |
 
+**Fonts are families, not named fonts.** Each one uses the device's own font of that kind, so a note looks right on every device and after a restore. Browsers and the Android app can't list the installed fonts (only desktop Chrome can, after a permission prompt).
+
+**Sizes are named,** relative to the surrounding text (0.875×, 1.25×, 1.5×), so they also work inside headings.
+
 There's no free colour picker. A small fixed set keeps notes consistent and readable, and it is simpler to export (and to adapt to a dark mode later).
 
-**Pasting** from a website or a document keeps structure (bold, italic, lists, links) but drops its colours and styles, so only palette colours ever appear.
+**Pasting** from a website or a document keeps structure (bold, italic, lists, links) but drops its colours and styles, so only palette colours, listed fonts and sizes ever appear. Stored notes are checked the same way when shown.
 
 **Markdown.** Markdown typed in the editor turns into formatting as you type (`## ` heading, `- ` list, `**bold**`, `` `code` ``, `> ` quote, ` ``` ` code block, `---` divider). **Pasted** Markdown is converted too: text from a `.md` file, a chat answer or a README pastes as headings, lists, bold, code and links.
 
@@ -134,7 +140,7 @@ Notes can contain **tables**: made with the **Table** button in the toolbar, fro
 
 - **By tag:** every note with the selected tag in the subject, grouped by topic. `general` lists untagged notes.
 - **By topic:** every note in the topic.
-- Deleted notes (including those in Trash) never appear.
+- Deleted notes (including those in the Bin) never appear.
 
 ## 5. Home page
 
@@ -259,17 +265,24 @@ No notifications (push or email) are planned.
 
 ## 9. Moving notes
 
-**Move** on a note's page opens a dialog listing the subject's other topics, with their note counts. Pick one and click **Move**; the note's page then shows its new topic in the breadcrumbs. If the subject has no other topic, the dialog says so.
+**Move** on a note's page opens a dialog in steps:
 
-- A note can move only to a topic **in the same subject**.
+1. Two choices: **Move to a topic in "AWS"** (the note's own subject) and **Move to another subject**. Each shows how many topics or subjects it leads to. A choice with nothing to offer is disabled and says why ("No other topic in this subject", "You have no other subject").
+2. **Another subject** lists the user's other subjects by title, each with its number of topics. A subject without topics is disabled.
+3. The chosen subject's topics, with their note counts. Pick one and click **Move**.
+
+Each step after the first has **‹ Back**. After the move, the note's page shows its new topic (and subject) in the breadcrumbs.
+
+- A note can move to a topic **in the same subject or another of the user's subjects**.
 - **Titles stay unique.** If the target topic already has a note with the same title (ignoring case and spaces at either end, as in section 1), the move fails: "Topic “Glacier” already has a note named “Lifecycle”. Change this note’s title first, then move it." The note stays where it was.
 - A move is **not an edit**: "Last edited" stays the same, and the note keeps its place when sorted by time.
 - **Planned (not built yet):** moving many or **all** notes of a topic in one step, and a **"+ New topic…"** choice in the list, so a topic can be split in one step.
-- Moving across subjects is **not allowed**, because tags belong to a subject.
-- Tags are unchanged by a move.
+- **Tags follow by name.** Tags belong to a subject, so when a note moves to another subject, that subject's tags of the same names are used, and any it doesn't have are added. The old subject keeps its tags; their note counts go down. The dialog says so when another subject's topic is picked. Within a subject, tags are unchanged.
+- **Images go with the note**, into the new subject.
+- **Planned, with public subjects (section 8):** moving a note from a private subject into a public one makes it public, so the dialog should warn about that.
 - A topic left empty after a move is left as it is. The user can delete it separately.
 
-## 10. Deleting and Trash
+## 10. Deleting and the Bin
 
 ### Confirmation
 
@@ -278,33 +291,33 @@ Subjects, topics and notes each have a **Delete** button on their page. Deleting
 > **Delete topic "S3"?**
 > This also deletes everything in it: **12 notes and 1 image**.
 > The subject's tags stay; their note counts go down.
-> They will no longer appear anywhere, including tag views and backups. If you might need them again, **make a backup first**.
+> They will no longer appear anywhere, including tag views and backups. You can restore them from the **Bin**, in the menu.
 > [Cancel] [Delete]
 
 - A subject's dialog lists its topics, notes and images, plus all its tags. A note's dialog mentions its images.
 - **Cancel** has the focus, so pressing Enter by accident never deletes. Esc, or a click outside the dialog, also cancels.
 - After deleting, the app goes one level up: a note → its topic, a topic → its subject, a subject → the subject list.
 - Deleting never changes "last edited", so it never shows up as an edit.
-- Deleting is a soft delete (see [03_db_design.md](03_db_design.md), "Soft delete"). Items are hidden everywhere but kept, with their image files, so the Trash below can restore them once it is built.
-- **Today, deleted items can't be brought back in the app.** The only way back is restoring a backup made before the delete, which is why the dialog suggests one.
+- Deleting is a soft delete (see [03_db_design.md](03_db_design.md), "Soft delete"). Items are hidden everywhere but kept, with their image files, in the **Bin** below, so they can be restored. The dialog says so.
 
-### Trash
+### Bin
 
-**Planned (not built yet).** There is no Trash page yet, and nothing is removed for good after 30 days yet.
+**Built.** **Bin** in the menu lists everything deleted, in three groups: **Deleted subjects**, **Deleted topics** and **Deleted notes**, most recently deleted first. Each entry shows where it was (for example "In AWS › S3"), what was deleted with it, and when.
 
-- Deleted subjects, topics and single notes go to **Trash**.
-- Items stay in Trash for **30 days**, then are removed permanently.
-- **Delete forever** (one item) and **Empty trash** (everything) are available.
-- Items in Trash are **hidden everywhere**: study views, search, feeds, and from viewers of public subjects.
+- Only the item that was deleted is listed. A deleted subject is one entry: its topics and notes aren't listed, and can't be opened. The same goes for a deleted topic's notes.
+- A topic or note deleted **on its own, before** its subject or topic, is listed separately (see Restore rules).
+- Items in the Bin are **hidden everywhere**: lists, study views, search, backups, and (planned) feeds and viewers of public subjects.
+- Every entry has **Restore** and **Delete permanently**, one item at a time. There is no "empty the Bin" and no "restore all".
+- **Delete permanently** asks first and can't be undone. Deleting a subject or topic permanently also removes everything in it, including its items listed separately in the Bin. Image files are removed too.
+- **Planned (not built yet):** removing items for good automatically after 30 days.
 
 ### Restore rules
 
-**Planned (not built yet)**, together with Trash. (Not to be confused with restoring a backup, section 11, which is built.)
-
-- **Restoring a topic** brings back only the notes deleted **together with it**. A note deleted separately before the topic stays in Trash as its own item.
+- **Restoring brings back what was deleted together** (one batch, see [03_db_design.md](03_db_design.md)), with its tags and images. "Last edited" doesn't change.
+- **Restoring a topic** brings back only the notes deleted **together with it**. A note deleted separately before the topic stays in the Bin as its own item.
   *Example:* note A is deleted on Monday, and its topic S3 on Tuesday. Restoring S3 does **not** bring back note A.
-- **Restoring a note whose topic is in Trash** also restores the topic, and the user is told.
-- Restoring a subject works the same way, one level up.
+- **The parent comes first.** A note whose topic is in the Bin, or a topic whose subject is in the Bin, can't be restored yet: its Restore button is disabled and says what to restore first.
+- **Names taken in the meantime.** If a live item with the same title now exists (same rule as **Unique titles**), the restored item gets " Restored " and the time stamp to the second added: "AWS" becomes "AWS Restored 20261217140512". The Bin says so.
 
 ## 11. Back up and restore
 
@@ -312,7 +325,7 @@ Notes are stored only on the device (the browser or the Android app). Clearing b
 
 ### Back up
 
-- **One click.** The whole current profile is saved as one file: every subject, with its topics, notes, tags (including tags no note uses) and images. Items in Trash are not included.
+- **One click.** The whole current profile is saved as one file: every subject, with its topics, notes, tags (including tags no note uses) and images. Items in the Bin are not included.
 - **Browser:** a normal download, which goes straight to the Downloads folder, for example `norg-backup-zaw-2026-12-10.json`. Browsers don't allow saving silently anywhere else.
 - **Android:** saved silently to `Documents/Norg/`. *Built, but not yet tried on a real device.*
 - The page shows when the last backup was saved, with the time: **"Last backup: today at 17:04"**, or **"5 days ago (5 Dec 2026, 17:04)"**. This is remembered per profile on the device.
@@ -323,7 +336,7 @@ Notes are stored only on the device (the browser or the Android app). Clearing b
 
 Restore adds the backup to the current profile. **Nothing is deleted.** Before anything changes, the app compares the backup with what is on the device:
 
-| Level | "The same" means (only live items, not Trash) | If the same | If not |
+| Level | "The same" means (only live items, not the Bin) | If the same | If not |
 |---|---|---|---|
 | Subject | Same id, or else same title (ignoring upper/lower case), in this profile | Merged: its own title and description stay | Added |
 | Topic | Inside a matched subject: same id, or else same title | Merged: its notes are compared | Added |
@@ -342,7 +355,7 @@ Tags are matched by name in the subject, and missing ones are added.
 Details:
 
 - An overwritten note keeps the backup's "last edited" time. Images the backup version doesn't use are removed.
-- Restored items keep their ids, unless the id is already used on the device (for example by another profile, or by something in Trash). Then they get new ids.
+- Restored items keep their ids, unless the id is already used on the device (for example by another profile, or by something in the Bin). Then they get new ids.
 - Restored subjects are always **private**.
 - Known limit: restoring the same backup **twice into a different profile on the same device** shows notes with images as conflicts, even when they look the same. Their images got new ids the first time.
 

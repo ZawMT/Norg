@@ -1,10 +1,20 @@
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type ReactNodeViewProps } from '@tiptap/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getImageUrl } from '../lib/imageStore'
 import { MAX_IMAGE_BYTES, formatBytes } from '../lib/images'
 import { pastedMarkdownHtml } from '../lib/markdownPaste'
 import { NoteImage } from '../lib/noteImage'
-import { BACKGROUND_COLORS, extensions, stripPastedStyles, TEXT_COLORS, toRgb } from '../lib/richText'
+import {
+  BACKGROUND_COLORS,
+  extensions,
+  findChoice,
+  FONT_FAMILIES,
+  FONT_SIZES,
+  stripPastedStyles,
+  TEXT_COLORS,
+  toRgb,
+  type FontChoice,
+} from '../lib/richText'
 import { currentTable } from '../lib/tables'
 import { PROSE_CLASSES } from './RichText'
 import { InsertTableButton, TableToolbar } from './TableTools'
@@ -172,14 +182,17 @@ function Toolbar({ editor, onPickImages, busy }: { editor: Editor; onPickImages?
       table: currentTable(e),
       color: (e.getAttributes('textStyle').color as string | undefined) ?? null,
       backgroundColor: (e.getAttributes('textStyle').backgroundColor as string | undefined) ?? null,
+      fontFamily: findChoice(FONT_FAMILIES, e.getAttributes('textStyle').fontFamily as string | undefined).name,
+      fontSize: findChoice(FONT_SIZES, e.getAttributes('textStyle').fontSize as string | undefined).name,
     }),
   })
   const chain = () => editor.chain().focus()
   const sameColor = (a: string | null, b: string) => a !== null && toRgb(a) === toRgb(b)
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1.5">
+    // Sticky: stays at the top of the screen while a long note is scrolled.
+    <div className="sticky top-0 z-10 rounded-t">
+      <div className="flex flex-wrap items-center gap-1 rounded-t border-b border-slate-200 bg-slate-50 px-2 py-1.5">
         <ToolButton label="Bold" active={state.bold} onClick={() => chain().toggleBold().run()}>
           <span className="font-bold">B</span>
         </ToolButton>
@@ -189,6 +202,21 @@ function Toolbar({ editor, onPickImages, busy }: { editor: Editor; onPickImages?
         <ToolButton label="Underline" active={state.underline} onClick={() => chain().toggleUnderline().run()}>
           <span className="underline">U</span>
         </ToolButton>
+        <Divider />
+        <ChoiceSelect
+          label="Font"
+          choices={FONT_FAMILIES}
+          current={state.fontFamily}
+          preview={(fontFamily) => ({ fontFamily })}
+          onPick={(value) => (value ? chain().setFontFamily(value).run() : chain().unsetFontFamily().run())}
+        />
+        <ChoiceSelect
+          label="Size"
+          choices={FONT_SIZES}
+          current={state.fontSize}
+          preview={(fontSize) => ({ fontSize })}
+          onPick={(value) => (value ? chain().setFontSize(value).run() : chain().unsetFontSize().run())}
+        />
         <Divider />
         <ToolButton label="Heading" active={state.heading} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
           H
@@ -259,7 +287,7 @@ function Toolbar({ editor, onPickImages, busy }: { editor: Editor; onPickImages?
         )}
       </div>
       {state.table && <TableToolbar editor={editor} table={state.table} />}
-    </>
+    </div>
   )
 }
 
@@ -276,6 +304,37 @@ function Swatch({ label, active, onClick, children }: ToolButtonProps) {
     >
       {children}
     </button>
+  )
+}
+
+/** A dropdown for fonts or sizes. Each option is shown in its own font or size. */
+function ChoiceSelect({
+  label,
+  choices,
+  current,
+  preview,
+  onPick,
+}: {
+  label: string
+  choices: FontChoice[]
+  current: string
+  preview: (value: string) => CSSProperties
+  onPick: (value: string | null) => void
+}) {
+  return (
+    <select
+      title={label}
+      aria-label={label}
+      value={current}
+      onChange={(e) => onPick(choices.find((c) => c.name === e.target.value)?.value ?? null)}
+      className="h-7 rounded border border-slate-300 bg-white px-1 text-sm hover:border-slate-500"
+    >
+      {choices.map((c) => (
+        <option key={c.name} value={c.name} style={c.value ? preview(c.value) : undefined}>
+          {c.name}
+        </option>
+      ))}
+    </select>
   )
 }
 

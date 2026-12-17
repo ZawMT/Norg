@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { noteText, renderNoteHtml, stripPastedStyles } from './richText'
+import { findChoice, FONT_FAMILIES, FONT_SIZES, noteText, renderNoteHtml, stripPastedStyles } from './richText'
 
 describe('renderNoteHtml (stored HTML is re-parsed before display)', () => {
   it('keeps what the editor supports', () => {
@@ -34,5 +34,29 @@ describe('noteText and pasting', () => {
   it('removes inline styles and <font> from pasted content, keeping the text', () => {
     const cleaned = stripPastedStyles('<p style="color:red">a <font color="blue">b</font></p>')
     expect(cleaned).toBe('<p>a b</p>')
+  })
+})
+
+describe('fonts and sizes', () => {
+  it('keeps listed fonts and sizes, however the browser quotes them', () => {
+    const html = renderNoteHtml(
+      `<p><span style="font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; font-size: 1.25em">hand</span></p>`,
+    )
+    expect(html).toContain('Segoe Print')
+    expect(html).toContain('cursive')
+    expect(html).toContain('font-size: 1.25em')
+  })
+
+  it('drops fonts and sizes that are not on the lists', () => {
+    const html = renderNoteHtml('<p><span style="font-family: Papyrus; font-size: 72px">odd</span></p>')
+    expect(html).not.toContain('Papyrus')
+    expect(html).not.toContain('72px')
+    expect(html).toContain('odd')
+  })
+
+  it('finds the default choice for no value or an unknown one', () => {
+    expect(findChoice(FONT_FAMILIES, null).name).toBe('Default')
+    expect(findChoice(FONT_SIZES, '3em').name).toBe('Normal')
+    expect(findChoice(FONT_FAMILIES, 'ui-serif,Georgia,serif').name).toBe('Serif')
   })
 })

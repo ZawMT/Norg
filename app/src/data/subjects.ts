@@ -105,7 +105,7 @@ export async function countSubjectContents(db: Db, subjectId: string): Promise<{
 }
 
 /**
- * Deletes a subject with all its topics, notes, tags and images (soft delete, so Trash can
+ * Deletes a subject with all its topics, notes, tags and images (soft delete, so the Bin can
  * restore them). Everything still live shares one batch id; items deleted earlier keep theirs.
  */
 export async function deleteSubject(db: Db, ownerId: string, subjectId: string): Promise<void> {

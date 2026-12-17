@@ -31,17 +31,17 @@ Each device has its own local database and creates records while offline. With c
 
 Records are not erased when deleted. They get a `deleted_at` timestamp instead. This is needed for:
 
-- **Trash:** restoring within 30 days.
+- **Bin:** restoring deleted items.
 - **Sync:** a deletion on one device must reach the server and the other devices, which is impossible if the row has simply vanished.
 
-Records are permanently removed after 30 days in Trash, or when the user chooses "Delete forever".
+Records are permanently removed when the user chooses "Delete permanently" in the Bin (planned: also after 30 days in the Bin).
 
 ### Deleting a whole branch
 
 When a topic is deleted, the topic **and every note in it** get the same `deleted_at` value and the same `delete_batch_id`. So:
 
 - Every query just checks `notes.deleted_at IS NULL`, with no need to also check whether the note's topic was deleted. That makes it hard for a deleted note to slip into a tag view, search or feed by mistake.
-- Restoring the topic restores only the rows with **its** `delete_batch_id`. Notes deleted separately earlier have a different batch ID and stay in Trash.
+- Restoring the topic restores only the rows with **its** `delete_batch_id`. Notes deleted separately earlier have a different batch ID and stay in the Bin.
 
 ### Timestamps set by the app
 

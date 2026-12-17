@@ -77,7 +77,7 @@ function BackUpPanel() {
     <div className={card}>
       <h3 className="text-lg font-semibold">Back up</h3>
       <p className="text-sm text-slate-600">
-        Saves every subject in this profile, with its topics, notes, tags and images, as one file. Items in Trash are not included.
+        Saves every subject in this profile, with its topics, notes, tags and images, as one file. Items in the Bin are not included.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primary} onClick={handleBackUp} disabled={busy}>
